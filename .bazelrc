@@ -1,0 +1,6 @@
+build --jobs=4
+build --local_resources=cpu=4
+build --@rules_go//go/config:pure
+build --remote_executor=
+build --remote_upload_local_results=false
+test --test_output=errors

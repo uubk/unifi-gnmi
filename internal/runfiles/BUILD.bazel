@@ -1,0 +1,14 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "runfiles",
+    srcs = ["runfiles.go"],
+    importpath = "github.com/uubk/unifi-gnmi/internal/runfiles",
+    visibility = ["//:__subpackages__"],
+)
+
+go_test(
+    name = "runfiles_test",
+    srcs = ["runfiles_test.go"],
+    embed = [":runfiles"],
+)

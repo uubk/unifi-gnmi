@@ -1,0 +1,101 @@
+module unifi-switch-oper {
+  yang-version 1.1;
+  namespace "urn:unifi:switch-oper";
+  prefix switch-oper;
+
+  import ietf-yang-types { prefix yang; }
+
+  organization "unifi-gnmi";
+  description "Observed state of a UniFi switch.";
+
+  revision 2026-12-03;
+  extension secret { description "A sensitive value."; }
+
+  container switch-oper {
+    config false;
+    list port {
+      key "index";
+      leaf index {
+        type uint32;
+      }
+      leaf name {
+        type string;
+      }
+      leaf link-up {
+        type boolean;
+      }
+      leaf speed-mbps {
+        type uint32;
+      }
+      leaf full-duplex {
+        type boolean;
+      }
+      leaf poe-mode {
+        type string;
+      }
+      leaf poe-power-watts {
+        type decimal64 { fraction-digits 2; }
+      }
+      leaf poe-class {
+        type string;
+      }
+      leaf spanning-tree-state {
+        type string;
+      }
+      leaf received-bytes {
+        type yang:counter64;
+      }
+      leaf sent-bytes {
+        type yang:counter64;
+      }
+      leaf received-packets {
+        type yang:counter64;
+      }
+      leaf sent-packets {
+        type yang:counter64;
+      }
+      leaf receive-errors {
+        type yang:counter64;
+      }
+      leaf transmit-errors {
+        type yang:counter64;
+      }
+      leaf receive-drops {
+        type yang:counter64;
+      }
+      leaf transmit-drops {
+        type yang:counter64;
+      }
+      list lldp-neighbor {
+        key "chassis-id port-id";
+        leaf chassis-id {
+          type string;
+        }
+        leaf port-id {
+          type string;
+        }
+        leaf system-name {
+          type string;
+        }
+        leaf port-description {
+          type string;
+        }
+      }
+      list client {
+        key "mac";
+        leaf mac {
+          type string;
+        }
+        leaf name {
+          type string;
+        }
+        leaf hostname {
+          type string;
+        }
+        leaf address {
+          type string;
+        }
+      }
+    }
+  }
+}

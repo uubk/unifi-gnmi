@@ -1,0 +1,144 @@
+module unifi-ap {
+  yang-version 1.1;
+  namespace "urn:unifi:ap";
+  prefix uap;
+
+  organization "unifi-gnmi";
+  description "Configuration of a UniFi ap.";
+
+  revision 2026-12-03;
+  extension secret { description "A sensitive value."; }
+
+  container ap {
+    leaf name {
+      type string;
+    }
+    leaf management-network {
+      type string;
+    }
+    leaf snmp-contact {
+      type string { pattern ".{0,255}"; }
+    }
+    leaf snmp-location {
+      type string { pattern ".{0,255}"; }
+    }
+    leaf led {
+      type enumeration {
+        enum "default";
+        enum "on";
+        enum "off";
+      }
+    }
+    leaf led-color {
+      type string { pattern "#([0-9a-fA-F]{3}){1,2}"; }
+    }
+    leaf led-brightness {
+      type uint32 { range "0..100"; }
+    }
+    leaf outdoor-mode {
+      type enumeration {
+        enum "default";
+        enum "on";
+        enum "off";
+      }
+    }
+    leaf mesh {
+      type boolean;
+    }
+    leaf band-steering {
+      type enumeration {
+        enum "off";
+        enum "equal";
+        enum "prefer-5g";
+      }
+    }
+    leaf airtime-fairness {
+      type boolean;
+    }
+    leaf green-ap {
+      type boolean;
+    }
+    container radios {
+      presence "Configured.";
+      list radio {
+        key "band";
+        leaf band {
+          type enumeration {
+            enum "2.4-ghz";
+            enum "5-ghz";
+            enum "6-ghz";
+            enum "60-ghz";
+            enum "sub-ghz";
+          }
+        }
+        leaf name {
+          type string;
+        }
+        leaf channel {
+          type string;
+        }
+        leaf width-mhz {
+          type uint32;
+        }
+        leaf transmit-power-mode {
+          type enumeration {
+            enum "auto";
+            enum "medium";
+            enum "high";
+            enum "low";
+            enum "custom";
+            enum "disabled";
+          }
+        }
+        leaf transmit-power-dbm {
+          type string;
+        }
+        leaf dfs {
+          type boolean;
+        }
+        leaf backup-channel {
+          type string;
+        }
+        leaf channel-optimization {
+          type boolean;
+        }
+        leaf minimum-rssi-enabled {
+          type boolean;
+        }
+        leaf minimum-rssi-dbm {
+          type int32 { range "-90..-67"; }
+        }
+        leaf hard-noise-floor {
+          type boolean;
+        }
+        leaf sensitivity-enabled {
+          type boolean;
+        }
+        leaf sensitivity-dbm {
+          type int32 { range "-90..-50"; }
+        }
+        leaf antenna-gain {
+          type int32 { range "-99..99"; }
+        }
+        leaf antenna-id {
+          type int32 { range "-1..9"; }
+        }
+        leaf wireless-uplink {
+          type boolean;
+        }
+        leaf load-balancing {
+          type boolean;
+        }
+        leaf maximum-clients {
+          type uint32 { range "1..200"; }
+        }
+        leaf assisted-roaming {
+          type boolean;
+        }
+        leaf assisted-roaming-rssi-dbm {
+          type int32 { range "-80..-60"; }
+        }
+      }
+    }
+  }
+}

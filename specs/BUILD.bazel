@@ -1,0 +1,26 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+alias(
+    name = "update",
+    actual = "//specs/update",
+)
+
+go_library(
+    name = "specs",
+    srcs = [
+        "extract.go",
+        "load.go",
+    ],
+    importpath = "github.com/uubk/unifi-gnmi/specs",
+    visibility = ["//visibility:public"],
+    deps = ["@com_github_ulikunitz_xz//:xz"],
+)
+
+go_test(
+    name = "specs_test",
+    srcs = ["extract_test.go"],
+    deps = [
+        ":specs",
+        "@com_github_ulikunitz_xz//:xz",
+    ],
+)

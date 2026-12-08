@@ -1,0 +1,39 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+# gazelle:resolve go github.com/uubk/gnxi-kit/tree @gnxi_kit//tree
+
+go_library(
+    name = "controller",
+    srcs = [
+        "change.go",
+        "plan.go",
+        "read.go",
+    ],
+    importpath = "github.com/uubk/unifi-gnmi/controller",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//controller/targetutil",
+        "//mapping",
+        "//models",
+        "//unifiapi",
+        "@gnxi_kit//tree",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+    ],
+)
+
+go_test(
+    name = "controller_test",
+    srcs = [
+        "controller_test.go",
+        "settings_test.go",
+    ],
+    deps = [
+        "//controller/targettest",
+        "//controller/targetutil",
+        "//unifiapi",
+        "@gnxi_kit//tree",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+    ],
+)

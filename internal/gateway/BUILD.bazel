@@ -1,0 +1,98 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+# gazelle:resolve go github.com/uubk/gnxi-kit/access @gnxi_kit//access
+# gazelle:resolve go github.com/uubk/gnxi-kit/auth @gnxi_kit//auth
+# gazelle:resolve go github.com/uubk/gnxi-kit/gnmi @gnxi_kit//gnmi
+# gazelle:resolve go github.com/uubk/gnxi-kit/gnmitest @gnxi_kit//gnmitest
+# gazelle:resolve go github.com/uubk/gnxi-kit/gnoi @gnxi_kit//gnoi
+# gazelle:resolve go github.com/uubk/gnxi-kit/gnsi @gnxi_kit//gnsi
+# gazelle:resolve go github.com/uubk/gnxi-kit/metrics @gnxi_kit//metrics
+# gazelle:resolve go github.com/uubk/gnxi-kit/schema @gnxi_kit//schema
+# gazelle:resolve go github.com/uubk/gnxi-kit/store @gnxi_kit//store
+# gazelle:resolve go github.com/uubk/gnxi-kit/target @gnxi_kit//target
+# gazelle:resolve go github.com/uubk/gnxi-kit/testkit @gnxi_kit//testkit
+# gazelle:resolve go github.com/uubk/gnxi-kit/tree @gnxi_kit//tree
+
+go_library(
+    name = "gateway",
+    srcs = [
+        "gateway.go",
+        "own.go",
+        "runtime.go",
+        "settings.go",
+        "status.go",
+    ],
+    importpath = "github.com/uubk/unifi-gnmi/internal/gateway",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//controller",
+        "//controller/targetutil",
+        "//device",
+        "//discovery",
+        "//gnoi",
+        "//models",
+        "//state",
+        "//unifiapi",
+        "@com_github_openconfig_gnmi//proto/gnmi",
+        "@gnxi_kit//access",
+        "@gnxi_kit//auth",
+        "@gnxi_kit//gnmi",
+        "@gnxi_kit//gnoi",
+        "@gnxi_kit//gnsi",
+        "@gnxi_kit//metrics",
+        "@gnxi_kit//schema",
+        "@gnxi_kit//store",
+        "@gnxi_kit//target",
+        "@gnxi_kit//tree",
+        "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//credentials",
+        "@org_golang_google_grpc//status",
+    ],
+)
+
+go_test(
+    name = "gateway_test",
+    srcs = [
+        "gateway_test.go",
+        "own_test.go",
+        "runtime_test.go",
+        "settings_test.go",
+        "status_runtime_test.go",
+        "status_test.go",
+    ],
+    data = [
+        "//captures/10.6.109:captures",
+        "@unifi_specs//:v10_6_109",
+    ],
+    embed = [":gateway"],
+    env = {"FIELDS": "$(rlocationpath @unifi_specs//:v10_6_109)"},
+    tags = [
+        "no-cache",
+        "no-remote",
+    ],
+    deps = [
+        "//internal/runfiles",
+        "//internal/unififake",
+        "//models",
+        "//specs",
+        "//state",
+        "//unifiapi",
+        "@com_github_openconfig_gnmi//proto/gnmi",
+        "@com_github_openconfig_gnoi//system",
+        "@com_github_openconfig_gnsi//acctz",
+        "@gnxi_kit//access",
+        "@gnxi_kit//gnmitest",
+        "@gnxi_kit//metrics",
+        "@gnxi_kit//store",
+        "@gnxi_kit//target",
+        "@gnxi_kit//testkit",
+        "@gnxi_kit//tree",
+        "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//credentials",
+        "@org_golang_google_grpc//credentials/insecure",
+        "@org_golang_google_grpc//metadata",
+        "@org_golang_google_grpc//status",
+    ],
+)

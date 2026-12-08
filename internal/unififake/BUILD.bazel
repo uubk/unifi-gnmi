@@ -1,0 +1,17 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "unififake",
+    srcs = [
+        "controller.go",
+        "http.go",
+        "validation.go",
+    ],
+    importpath = "github.com/uubk/unifi-gnmi/internal/unififake",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//specs",
+        "//unifiapi",
+        "@com_github_dlclark_regexp2//:regexp2",
+    ],
+)

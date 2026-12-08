@@ -1,0 +1,41 @@
+module unifi-gnmi-gateway-oper {
+  yang-version 1.1;
+  namespace "urn:unifi:gnmi-gateway-oper";
+  prefix uggo;
+
+  import ietf-yang-types { prefix yang; }
+
+  organization "unifi-gnmi";
+  description "The reachability and configuration reads of the gateway's targets.";
+
+  revision 2026-12-07;
+  extension secret { description "A sensitive value."; }
+
+  container gateway-oper {
+    config false;
+    list target {
+      key "name";
+      leaf name {
+        type string;
+      }
+      leaf reachable {
+        type boolean;
+      }
+      leaf since {
+        type yang:date-and-time;
+      }
+      leaf error {
+        type string;
+      }
+      leaf software-version {
+        type string;
+      }
+      leaf config-time {
+        type yang:date-and-time;
+      }
+      leaf read-failures {
+        type uint64;
+      }
+    }
+  }
+}

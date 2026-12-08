@@ -1,0 +1,101 @@
+module unifi-controller-oper {
+  yang-version 1.1;
+  namespace "urn:unifi:controller-oper";
+  prefix controller-oper;
+
+  organization "unifi-gnmi";
+  description "Observed state of a UniFi controller.";
+
+  revision 2026-12-03;
+  extension secret { description "A sensitive value."; }
+
+  container controller-oper {
+    config false;
+    leaf network-version {
+      type string;
+    }
+    leaf mapping-version {
+      type string;
+    }
+    leaf newer-than-supported {
+      type boolean;
+    }
+    list site {
+      key "name";
+      leaf name {
+        type string;
+      }
+      leaf id {
+        type string;
+      }
+      leaf description {
+        type string;
+      }
+      leaf clients {
+        type uint32;
+      }
+      leaf wired-clients {
+        type uint32;
+      }
+      leaf wireless-clients {
+        type uint32;
+      }
+      list device {
+        key "mac";
+        leaf mac {
+          type string;
+        }
+        leaf name {
+          type string;
+        }
+        leaf model {
+          type string;
+        }
+        leaf type {
+          type string;
+        }
+        leaf firmware-version {
+          type string;
+        }
+        leaf state {
+          type int32;
+        }
+        leaf adopted {
+          type boolean;
+        }
+        leaf desired-configuration-version {
+          type string;
+        }
+        leaf acknowledged-configuration-version {
+          type string;
+        }
+        leaf configuration-applied {
+          type boolean;
+        }
+        container uplink {
+          leaf type {
+            type string;
+          }
+          leaf link-up {
+            type boolean;
+          }
+          leaf speed-mbps {
+            type uint32;
+          }
+          leaf local-port {
+            type uint32;
+          }
+          leaf remote-mac {
+            type string;
+          }
+          leaf remote-port {
+            type uint32;
+          }
+          leaf remote-name {
+            type string;
+          }
+        }
+      }
+    }
+  }
+}

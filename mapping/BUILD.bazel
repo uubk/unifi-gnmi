@@ -1,0 +1,81 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+# gazelle:resolve go github.com/uubk/gnxi-kit/schema @gnxi_kit//schema
+# gazelle:resolve go github.com/uubk/gnxi-kit/tree @gnxi_kit//tree
+# gazelle:resolve go github.com/uubk/unifi-gnmi/models //models
+# gazelle:resolve go github.com/uubk/unifi-gnmi/unifiapi //unifiapi
+# gazelle:exclude spec_matrix_test.go
+
+go_library(
+    name = "mapping",
+    srcs = [
+        "channel.go",
+        "codec.go",
+        "controller.go",
+        "device.go",
+        "fields.go",
+        "settings.go",
+        "version.go",
+    ],
+    importpath = "github.com/uubk/unifi-gnmi/mapping",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//models",
+        "//unifiapi",
+        "@gnxi_kit//schema",
+        "@gnxi_kit//tree",
+    ],
+)
+
+go_test(
+    name = "mapping_test",
+    srcs = [
+        "body_test.go",
+        "changes_test.go",
+        "mapping_test.go",
+    ],
+    data = ["//captures/10.6.109:captures"],
+    embed = [":mapping"],
+    deps = [
+        "//models",
+        "//unifiapi",
+        "@gnxi_kit//tree",
+    ],
+)
+
+_SPECS = ["@unifi_specs//:v" + v.replace(".", "_") for v in [
+    "9.0.122",
+    "9.1.120",
+    "9.2.87",
+    "9.3.45",
+    "9.4.19",
+    "9.5.21",
+    "10.0.162",
+    "10.1.89",
+    "10.2.105",
+    "10.3.58",
+    "10.4.57",
+    "10.5.67",
+    "10.6.109",
+    "11.0.104",
+    "11.1.61",
+]]
+
+# keep
+go_test(
+    name = "specs_test",
+    srcs = ["spec_matrix_test.go"],
+    data = _SPECS,
+    embed = [":mapping"],
+    env = {"UNIFI_SPEC_DIRS": " ".join(["$(rlocationpath " + label + ")" for label in _SPECS])},
+    tags = [
+        "manual",
+        "no-cache",
+        "no-remote",
+    ],
+    deps = [
+        "//internal/runfiles",
+        "//specs",
+        "@gnxi_kit//schema",
+    ],
+)

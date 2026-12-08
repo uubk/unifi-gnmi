@@ -1,0 +1,104 @@
+module unifi-ap-oper {
+  yang-version 1.1;
+  namespace "urn:unifi:ap-oper";
+  prefix ap-oper;
+
+  organization "unifi-gnmi";
+  description "Observed state of a UniFi ap.";
+
+  revision 2026-12-03;
+  extension secret { description "A sensitive value."; }
+
+  container ap-oper {
+    config false;
+    list radio {
+      key "name";
+      leaf name {
+        type string;
+      }
+      leaf band {
+        type string;
+      }
+      leaf channel {
+        type decimal64 { fraction-digits 2; }
+      }
+      leaf width-mhz {
+        type uint32;
+      }
+      leaf transmit-power-dbm {
+        type int32;
+      }
+      leaf utilisation-percent {
+        type uint32;
+      }
+    }
+    list broadcast {
+      key "bssid";
+      leaf bssid {
+        type string;
+      }
+      leaf ssid {
+        type string;
+      }
+      leaf band {
+        type string;
+      }
+      leaf channel {
+        type decimal64 { fraction-digits 2; }
+      }
+      leaf up {
+        type boolean;
+      }
+    }
+    list client {
+      key "mac";
+      leaf mac {
+        type string;
+      }
+      leaf name {
+        type string;
+      }
+      leaf hostname {
+        type string;
+      }
+      leaf address {
+        type string;
+      }
+      leaf ssid {
+        type string;
+      }
+      leaf bssid {
+        type string;
+      }
+      leaf band {
+        type string;
+      }
+      leaf signal-dbm {
+        type int32;
+      }
+    }
+    container uplink {
+      leaf type {
+        type string;
+      }
+      leaf link-up {
+        type boolean;
+      }
+      leaf speed-mbps {
+        type uint32;
+      }
+      leaf local-port {
+        type uint32;
+      }
+      leaf remote-mac {
+        type string;
+      }
+      leaf remote-port {
+        type uint32;
+      }
+      leaf remote-name {
+        type string;
+      }
+    }
+  }
+}

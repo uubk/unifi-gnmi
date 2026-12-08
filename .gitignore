@@ -1,0 +1,6 @@
+/.unifi-pwd
+/.unifi-api-key
+/.amp/in/
+/.superpowers/
+/bazel-*
+/.cache/

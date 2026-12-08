@@ -1,0 +1,19 @@
+# Known issues
+
+- gNOI OS.Install is unimplemented: devices fetch firmware by URL rather than receiving an installation stream. Activate accepts only the controller's offered upgrade.
+- The Network `upgrade` command takes a MAC, not a firmware version or adoption ID. The offer or adoption can change between Activate's final read and the command; neither check is atomic. The adoption check before Reboot has the same limit.
+
+- Device management-network changes and port edits affecting the controller uplink (including its LAG) are refused unless `allow-uplink-edits` is enabled in `gateway.json`. An unidentified uplink blocks port edits, not device renames.
+- The device partial PUT and provisioning transition are measured on 10.6.109. Other write response shapes, including v2 AP group writes, are not confirmed by the read-only captures.
+- An accepted device PUT is not rolled back if readback fails or provisioning times out. Check the controller and device state before retrying.
+- Network has no compare-and-swap for configuration writes. A concurrent edit between the last read and the write can be overwritten.
+- Merge PUT, rejection of null and pattern-dependent empty-string resets are measured on portconf in 10.6.109; these rules for networkconf, wlanconf, setting and v2 apgroups, and empty-array resets, are inferred. An enum or boolean without a model default cannot be cleared; a rollback requiring that reset is incomplete.
+- Omitted setting credentials survive replacement from a redacted Get. The writer receives the resulting tree, so deleting a secret setting leaf also preserves it. Set a new value to rotate it.
+- Controller Sets span separate API writes. Rollback can recreate a deleted object with a different ID; references to its old ID are not restored and the Set reports incomplete rollback.
+- A rename is a delete and a create, not an in-place change of name. The new object has its own ID.
+- Network 11.1 identity authentication and its user/group directories are outside the model; raw identity settings survive unrelated writes.
+- Sites and AP groups have capture-based tests, not `api/fields` definitions in the spec matrix.
+- Port profiles support only `auto` and `off` for PoE and `switch` for operation. The additional physical-port choices do not apply to profiles.
+- Only `vlan-only` networks can be created, changed or deleted. Networks that require a gateway stay read-only and usable in references; gateway features are out of scope.
+- A duplicate name or unresolved reference makes its site read-only. Ambiguous objects and entries with unresolved references are omitted from the configuration tree. The writer sees the edited tree, so it cannot distinguish a no-op Set on that site from no edit at all.
+- The process flags `-controller-url`, `-username`, `-cert-sha256`, `-ca-file`, `-api-key-file`, `-password-file`, `-tls-cert`, `-tls-key`, `-auth-file`, `-gnsi-dir`, `-config-poll`, `-state-poll`, `-discovery-poll`, `-provision-timeout`, `-allow-uplink-edits`, `-gnoi` and `-gnsi` are gone. gNMI, gNOI and gNSI are always served. `-settings` and `-secrets` are required. The controller connection and polling live in `gateway.json` of `-settings` (`ca` is PEM text, so the settings can be a ConfigMap), its credentials in `api-key.controller` or `password.controller` of `-secrets`. With `-insecure` the gateway serves without TLS, so gNSI Certz has no certificate to rotate.

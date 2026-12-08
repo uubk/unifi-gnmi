@@ -1,0 +1,16 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "targettest",
+    testonly = True,
+    srcs = ["setup.go"],
+    data = ["//captures/10.6.109:captures"],
+    importpath = "github.com/uubk/unifi-gnmi/controller/targettest",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//controller",
+        "//internal/unififake",
+        "//unifiapi",
+        "@gnxi_kit//tree",
+    ],
+)

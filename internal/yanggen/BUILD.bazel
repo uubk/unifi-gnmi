@@ -1,0 +1,14 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+# gazelle:resolve go github.com/uubk/gnxi-kit/schema @gnxi_kit//schema
+
+go_library(
+    name = "yanggen",
+    srcs = [
+        "validate.go",
+        "write.go",
+    ],
+    importpath = "github.com/uubk/unifi-gnmi/internal/yanggen",
+    visibility = ["//:__subpackages__"],
+    deps = ["@gnxi_kit//schema"],
+)

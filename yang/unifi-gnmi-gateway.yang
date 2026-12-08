@@ -1,0 +1,75 @@
+module unifi-gnmi-gateway {
+  yang-version 1.1;
+  namespace "urn:unifi:gnmi-gateway";
+  prefix ugg;
+
+  import ietf-yang-types { prefix yang; }
+
+  organization "unifi-gnmi";
+  description "The UniFi controller and the polling of its adopted devices.";
+
+  revision 2026-12-07;
+  extension secret { description "A sensitive value."; }
+
+  container gateway {
+    container controller {
+      presence "Configured.";
+      leaf url {
+        type string;
+      }
+      leaf username {
+        type string;
+      }
+      leaf cert-sha256 {
+        type string;
+      }
+      leaf ca {
+        type string;
+      }
+      leaf api-key {
+        description "The controller API key, stored as api-key.controller in the secrets and read as redacted";
+        type string;
+      }
+      leaf password {
+        description "The password of username, stored as password.controller in the secrets and read as redacted";
+        type string;
+      }
+    }
+    leaf discovery-poll {
+      type string;
+    }
+    container defaults {
+      presence "Configured.";
+      leaf reread {
+        type string;
+      }
+      leaf state-poll {
+        type string;
+      }
+      leaf provision-timeout {
+        type string;
+      }
+      leaf allow-uplink-edits {
+        type boolean;
+      }
+    }
+    list target {
+      key "name";
+      leaf name {
+        type yang:mac-address;
+      }
+      leaf reread {
+        type string;
+      }
+      leaf state-poll {
+        type string;
+      }
+      leaf provision-timeout {
+        type string;
+      }
+      leaf allow-uplink-edits {
+        type boolean;
+      }
+    }
+  }
+}

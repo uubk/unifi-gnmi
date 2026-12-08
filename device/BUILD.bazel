@@ -1,0 +1,35 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+# gazelle:resolve go github.com/uubk/gnxi-kit/tree @gnxi_kit//tree
+
+go_library(
+    name = "device",
+    srcs = [
+        "device.go",
+        "uplink.go",
+    ],
+    importpath = "github.com/uubk/unifi-gnmi/device",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//controller",
+        "//controller/targetutil",
+        "//mapping",
+        "//unifiapi",
+        "@gnxi_kit//tree",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+    ],
+)
+
+go_test(
+    name = "device_test",
+    srcs = ["device_test.go"],
+    embed = [":device"],
+    deps = [
+        "//controller/targettest",
+        "//unifiapi",
+        "@gnxi_kit//tree",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+    ],
+)

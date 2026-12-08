@@ -1,0 +1,147 @@
+[
+  {
+    "version": "9.0.108",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/0039-uos-deb11-arm64-9.0.108-27982-1-a7d0498c-9a3e-40c1-bce9-2ac25b4db113.deb",
+    "sha256": "42d4dda8c2e37a424d158ac6c32913cd16c7eeeec585d3922b18b8cfbaacddd7"
+  },
+  {
+    "version": "9.0.114",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/3ddd-uos-deb11-arm64-9.0.114-28033-1-477e604d-6b58-4568-8523-81a7f323588d.deb",
+    "sha256": "1b0e2a7998320b5587331e42e29ecda5e0bf8dc137b345bdb451e720e9656962"
+  },
+  {
+    "version": "9.0.118",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/cc28-uos-deb11-arm64-9.0.118-28037-1-57c97a76-b680-4eca-bcf3-06e0e28a56b0.deb",
+    "sha256": "11f5641ac9e61428e0038d00863debea00a6708944d82b0f6dc865decf27ee56"
+  },
+  {
+    "version": "9.0.120",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/4e38-uos-deb11-arm64-9.0.120-28072-1-a28cd8c1-377d-4ad7-b0c4-31351636822f.deb",
+    "sha256": "649dddcfcecb750e073963400a0433789171343b223d5bd3395f43f81ba4f97d"
+  },
+  {
+    "version": "9.0.122",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/38b9-uos-deb11-arm64-9.0.122-28074-1-bf57fd32-e764-4007-b468-0c0f4e092fee.deb",
+    "sha256": "40fe959d67a273a7b1c22317a1ec0181e358407338f88d3f84426e65086927c5"
+  },
+  {
+    "version": "9.1.120",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/3053-uos-deb11-arm64-9.1.120-29197-1-22cf2838-2978-4102-8082-26a30c207671.deb",
+    "sha256": "aab0b9829f8bd028147514e8e556370876c27f7414f91e1a1fa4abd173f2e166"
+  },
+  {
+    "version": "9.2.87",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/31da-uos-deb11-arm64-9.2.87-29974-1-5e0561f5-7ecd-4f46-814f-1d4bbc16cbb6.deb",
+    "sha256": "1c1e252e5ded2ef234b152eaa03202499f84b74cffda0d9f7f739afb1a714e66"
+  },
+  {
+    "version": "9.3.43",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/cda0-uos-deb11-arm64-9.3.43-30430-1-0f43e77d-0b7d-4274-a090-cac69620e791.deb",
+    "sha256": "45288cd0519bf670d2d20e1a61da3954fd67935cb7e6238ef30fc424ecae291e"
+  },
+  {
+    "version": "9.3.45",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/36bc-uos-deb11-arm64-9.3.45-30447-1-f3530aaf-144c-4c20-9190-e9101f07b4d8.deb",
+    "sha256": "72a65a6bba47b9f725e5475b241ca047467deaa1200aacd7b2e75b2fa48a0d42"
+  },
+  {
+    "version": "9.4.19",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/86bc-uos-deb11-arm64-9.4.19-31042-1-abfe158b-72f1-4ea1-ab0c-c5f3f411d6b0.deb",
+    "sha256": "8288a5944d4ceceb03c510a92613522ae200239e9df391c24543589605001afe"
+  },
+  {
+    "version": "9.5.21",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/38eb-uos-deb11-arm64-9.5.21-31260-1-ffa6802a-c217-4be1-8ccb-8203a518ebba.deb",
+    "sha256": "de78182b3a4ab782654d76efa7a28b87eb3cdebabd7ce8193ebca532070cd787"
+  },
+  {
+    "version": "10.0.160",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/11fb-uos-deb11-arm64-10.0.160-32065-1-b40ce83d-126b-4c3a-92c1-ad7d348c45f2.deb",
+    "sha256": "8c484cfc7556e2606426193361b9d9cbdbf151c36bc3988b64c63d79fd241dfd"
+  },
+  {
+    "version": "10.0.162",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/1dd2-uos-deb11-arm64-10.0.162-32076-1-f8f0a5ec-1bb8-484a-bd02-c6e19df140f8.deb",
+    "sha256": "fa49d83d7b16623fdfbcc9382dda642838e609b59e2008f1de976cc1fbd20e93"
+  },
+  {
+    "version": "10.1.84",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/a034-uos-deb11-arm64-10.1.84-32711-1-10feb41f-9071-400d-818e-6bf1fc34c2ae.deb",
+    "sha256": "e0fbc7b97bdadcb268d355890f7450790a88ca1c3ffcf1b88c4aadbce6a1bf9b"
+  },
+  {
+    "version": "10.1.85",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/79f0-uos-deb11-arm64-10.1.85-32713-1-d57d660e-9597-4e74-8bf9-885ed1f4f526.deb",
+    "sha256": "50ee6483abbac7ef2a407b07feb4a5c3a2c9dab8def3c8de614e50bbd070cc32"
+  },
+  {
+    "version": "10.1.89",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/a8b0-uos-deb11-arm64-10.1.89-32720-1-7d14b98f-6724-47d8-99f8-de6d19f0776f.deb",
+    "sha256": "e08ab879cae19f570f2028bbfb788116323425d00e745002b2921dff0d0b92ee"
+  },
+  {
+    "version": "10.2.105",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/84ce-uos-deb11-arm64-10.2.105-33556-1-d17171ab-df07-4a9a-9538-3470409edf9a.deb",
+    "sha256": "acb47ee76d10ab769ea0c673eb20ef445a90d732ff720f62748dc51b38691949"
+  },
+  {
+    "version": "10.3.55",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/0a0a-uos-deb11-arm64-10.3.55-34128-1-f59636ad-e978-4316-8725-60bb44d5f8f4.deb",
+    "sha256": "0bcaafd394bc0c0d98b2ea25c4a467b42628ae4d3a88acee391cd48b36978fad"
+  },
+  {
+    "version": "10.3.58",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/91d3-uos-deb11-arm64-10.3.58-34147-1-8568ce41-4423-4593-b6a5-888b1be533a9.deb",
+    "sha256": "3279464e5284d43aa1d6505bc3186e6a83f09f02546d3973185452038cb10270"
+  },
+  {
+    "version": "10.4.57",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/8f76-uos-deb11-arm64-10.4.57-34628-1-43aee4ff-ae76-475a-bed2-56b9ad3e19b6.deb",
+    "sha256": "3c500cdd562cbca630aca7f73a57b29d95bbfdee84302a5c23047b3dd36d7143"
+  },
+  {
+    "version": "10.5.67",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/a2d8-uos-deb11-arm64-10.5.67-35187-1-f528c80a-4243-4e72-8437-d239f45031d7.deb",
+    "sha256": "418a6f797994917af126449d9b0072666097c5a69dd795ae4b5e36ef39917e9e"
+  },
+  {
+    "version": "10.6.101",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/54ca-uos-deb13-arm64-10.6.101-35991-1-462f86bd-9dfe-4971-9d6f-3c11feda8469.deb",
+    "sha256": "00c8f461f576a03a6124abec433d2a71fcb854a6f07bebfa77f32cd32a9460e7"
+  },
+  {
+    "version": "10.6.106",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/a01c-uos-deb11-arm64-10.6.106-36011-1-2ebf3d47-c4f8-4b62-86c1-42312e5d22e3.deb",
+    "sha256": "e43c4576c40189c21cdc2cd57a9a7dcc93089e5b410286b6a676295c79e64a00"
+  },
+  {
+    "version": "10.6.109",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/6e94-uos-deb13-arm64-10.6.109-36013-1-dc1b90d9-6382-4e73-b412-9d19a45fe89d.deb",
+    "sha256": "393fe68dc2fa25c67770ee0f18b6b3d8f2a11f9d5c634bba95a1052e4f550d2c"
+  },
+  {
+    "version": "11.0.97",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/39c2-uos-deb13-arm64-11.0.97-37231-1-f46e4e9d-b4a7-4c8a-899c-1e6896a56861.deb",
+    "sha256": "fb3148905de29f9b961ffdd44561d818ca940dff07ad27b96ff3f825c93aa563"
+  },
+  {
+    "version": "11.0.99",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/b310-uos-deb13-arm64-11.0.99-37236-1-282b239d-318d-496c-9fe7-6ba4bed27a9d.deb",
+    "sha256": "6221a11b72aedc56a6c6aa801f35aafabd4b8df92ef1a91713d2c41b52e11331"
+  },
+  {
+    "version": "11.0.103",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/1056-uos-deb13-arm64-11.0.103-37274-1-bfff6420-15a8-4e06-8633-9108d457f61f.deb",
+    "sha256": "08271557be95f27ea54d66053772a9033b165e5b0310ad915a5c4da9e1be5e2e"
+  },
+  {
+    "version": "11.0.104",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/e306-uos-deb13-arm64-11.0.104-37279-1-cc89bc6a-116e-59b3-bc58-066dc7853b14.deb",
+    "sha256": "e684f1884aeb344141afc4e98885acce248f170e8b86639e460bbe14982d2acb"
+  },
+  {
+    "version": "11.1.61",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/247d-uos-deb13-arm64-11.1.61-38169-1-ebc57fd0-ec52-5c2d-98cf-3a5b952d2f3f.deb",
+    "sha256": "274a6b8cb8a0280b6d54611132db503d6ba50899e75cc01168cadaf08875056b"
+  }
+]

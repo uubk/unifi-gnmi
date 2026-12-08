@@ -1,0 +1,192 @@
+module unifi-switch {
+  yang-version 1.1;
+  namespace "urn:unifi:switch";
+  prefix usw;
+
+  organization "unifi-gnmi";
+  description "Configuration of a UniFi switch.";
+
+  revision 2026-12-03;
+  extension secret { description "A sensitive value."; }
+
+  container switch {
+    leaf name {
+      type string;
+    }
+    leaf management-network {
+      type string;
+    }
+    leaf snmp-contact {
+      type string { pattern ".{0,255}"; }
+    }
+    leaf snmp-location {
+      type string { pattern ".{0,255}"; }
+    }
+    leaf led {
+      type enumeration {
+        enum "default";
+        enum "on";
+        enum "off";
+      }
+    }
+    leaf led-color {
+      type string { pattern "#([0-9a-fA-F]{3}){1,2}"; }
+    }
+    leaf led-brightness {
+      type uint32 { range "0..100"; }
+    }
+    leaf spanning-tree {
+      type enumeration {
+        enum "stp";
+        enum "rstp";
+        enum "disabled";
+      }
+    }
+    leaf stp-priority {
+      type uint32 { range "0 | 4096 | 8192 | 12288 | 16384 | 20480 | 24576 | 28672 | 32768 | 36864 | 40960 | 45056 | 49152 | 53248 | 57344 | 61440"; }
+    }
+    leaf jumbo-frames {
+      type boolean;
+    }
+    leaf flow-control {
+      type boolean;
+    }
+    leaf port-authentication {
+      type boolean;
+    }
+    leaf fallback-network {
+      type string;
+    }
+    container ports {
+      presence "Configured.";
+      list port {
+        key "index";
+        leaf index {
+          type uint32;
+        }
+        leaf name {
+          type string;
+        }
+        leaf profile {
+          type string;
+        }
+        leaf forward-mode {
+          type enumeration {
+            enum "all";
+            enum "native";
+            enum "custom";
+            enum "disabled";
+          }
+        }
+        leaf native-network {
+          type string;
+        }
+        leaf tagged-mode {
+          type enumeration {
+            enum "auto";
+            enum "block-all";
+            enum "custom";
+          }
+        }
+        leaf-list excluded-networks {
+          type string;
+          ordered-by user;
+        }
+        leaf voice-network {
+          type string;
+        }
+        leaf operation {
+          type enumeration {
+            enum "switch";
+            enum "mirror";
+            enum "aggregate";
+            enum "routed";
+            enum "routed-aggregate";
+          }
+        }
+        leaf poe-mode {
+          type enumeration {
+            enum "auto";
+            enum "off";
+            enum "passive-24v";
+            enum "passthrough";
+          }
+        }
+        leaf speed-mbps {
+          type uint32;
+        }
+        leaf autoneg {
+          type boolean;
+        }
+        leaf isolation {
+          type boolean;
+        }
+        leaf stp {
+          type boolean;
+        }
+        leaf stp-bpdu-guard {
+          type boolean;
+        }
+        leaf stp-uplink {
+          type boolean;
+        }
+        leaf stp-edge {
+          type enumeration {
+            enum "auto";
+            enum "enabled";
+            enum "disabled";
+          }
+        }
+        leaf storm-control {
+          type enumeration {
+            enum "level";
+            enum "rate";
+          }
+        }
+        leaf authentication {
+          type enumeration {
+            enum "auto";
+            enum "force-authorized";
+            enum "force-unauthorized";
+            enum "mac-based";
+            enum "multi-host";
+          }
+        }
+        leaf authentication-idle-timeout {
+          type uint32;
+        }
+        leaf storm-broadcast {
+          type boolean;
+        }
+        leaf storm-broadcast-level {
+          type uint32;
+        }
+        leaf storm-broadcast-rate {
+          type uint32;
+        }
+        leaf storm-multicast {
+          type boolean;
+        }
+        leaf storm-multicast-level {
+          type uint32;
+        }
+        leaf storm-multicast-rate {
+          type uint32;
+        }
+        leaf storm-unicast {
+          type boolean;
+        }
+        leaf storm-unicast-level {
+          type uint32;
+        }
+        leaf storm-unicast-rate {
+          type uint32;
+        }
+        leaf-list lag-members {
+          type uint32;
+          ordered-by user;
+        }
+      }
+    }
+  }
+}

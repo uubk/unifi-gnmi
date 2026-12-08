@@ -1,0 +1,47 @@
+{
+ "data": [
+  {
+   "adopted": true,
+   "disabled": false,
+   "in_gateway_mode": false,
+   "mac": "02:00:00:00:00:06",
+   "model": "USFXG",
+   "name": "name-8",
+   "state": 1,
+   "type": "usw"
+  },
+  {
+   "adopted": true,
+   "disabled": false,
+   "in_gateway_mode": false,
+   "mac": "02:00:00:00:00:08",
+   "model": "US68P",
+   "name": "name-16",
+   "state": 1,
+   "type": "usw"
+  },
+  {
+   "adopted": true,
+   "disabled": false,
+   "in_gateway_mode": false,
+   "mac": "02:00:00:00:00:0e",
+   "model": "UAPA6A9",
+   "name": "name-18",
+   "state": 1,
+   "type": "uap"
+  },
+  {
+   "adopted": true,
+   "disabled": false,
+   "in_gateway_mode": false,
+   "mac": "02:00:00:00:00:04",
+   "model": "USL8A",
+   "name": "name-32",
+   "state": 1,
+   "type": "usw"
+  }
+ ],
+ "meta": {
+  "rc": "ok"
+ }
+}

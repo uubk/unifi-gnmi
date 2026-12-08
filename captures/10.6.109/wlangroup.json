@@ -1,0 +1,23 @@
+{
+ "data": [
+  {
+   "_id": "5aed9dbb34646901c2ad68cd",
+   "attr_hidden_id": "Default",
+   "attr_no_delete": true,
+   "name": "name-33",
+   "site_id": "5aed9db934646901c2ad68c1"
+  },
+  {
+   "_id": "5aed9dbb34646901c2ad68ce",
+   "attr_hidden": true,
+   "attr_hidden_id": "Off",
+   "attr_no_delete": true,
+   "attr_no_edit": true,
+   "name": "name-47",
+   "site_id": "5aed9db934646901c2ad68c1"
+  }
+ ],
+ "meta": {
+  "rc": "ok"
+ }
+}

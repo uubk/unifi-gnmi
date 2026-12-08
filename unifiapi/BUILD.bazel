@@ -1,0 +1,32 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "unifiapi",
+    srcs = [
+        "client.go",
+        "network.go",
+    ],
+    importpath = "github.com/uubk/unifi-gnmi/unifiapi",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "unifiapi_test",
+    srcs = [
+        "client_test.go",
+        "fake_test.go",
+        "validation_test.go",
+    ],
+    data = [
+        "//captures/10.6.109:captures",
+        "@unifi_specs//:v10_6_109",
+    ],
+    env = {"FIELDS": "$(rlocationpath @unifi_specs//:v10_6_109)"},
+    tags = ["no-remote"],
+    deps = [
+        ":unifiapi",
+        "//internal/runfiles",
+        "//internal/unififake",
+        "//specs",
+    ],
+)

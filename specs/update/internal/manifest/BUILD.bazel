@@ -1,0 +1,14 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "manifest",
+    srcs = ["update.go"],
+    importpath = "github.com/uubk/unifi-gnmi/specs/update/internal/manifest",
+    visibility = ["//specs/update:__subpackages__"],
+)
+
+go_test(
+    name = "manifest_test",
+    srcs = ["update_test.go"],
+    embed = [":manifest"],
+)

@@ -1,0 +1,19 @@
+{
+ "data": [
+  {
+   "_id": "5aed9db934646901c2ad68c1",
+   "anonymous_id": "4bae49cd-dfdf-4ef5-95d0-002744face6f",
+   "attr_hidden_id": "default",
+   "attr_no_delete": true,
+   "desc": "Default",
+   "device_count": 4,
+   "external_id": "88f7af54-98f8-306a-a1c7-c9349722b1f6",
+   "name": "name-2",
+   "role": "admin",
+   "role_hotspot": false
+  }
+ ],
+ "meta": {
+  "rc": "ok"
+ }
+}

@@ -1,0 +1,44 @@
+# gazelle:resolve go github.com/uubk/gnxi-kit/schema @gnxi_kit//schema
+# gazelle:resolve go github.com/uubk/gnxi-kit/tree @gnxi_kit//tree
+
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_test(
+    name = "state_test",
+    srcs = [
+        "poller_test.go",
+        "state_test.go",
+    ],
+    data = [
+        "//captures/10.6.109:captures",
+        "//yang:modules",
+    ],
+    embed = [":state"],
+    deps = [
+        "//internal/unififake",
+        "//internal/yanggen",
+        "//unifiapi",
+        "@gnxi_kit//tree",
+    ],
+)
+
+go_library(
+    name = "state",
+    srcs = [
+        "ap.go",
+        "controller.go",
+        "gateway.go",
+        "poller.go",
+        "state.go",
+        "switch.go",
+    ],
+    importpath = "github.com/uubk/unifi-gnmi/state",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//mapping",
+        "//models",
+        "//unifiapi",
+        "@gnxi_kit//schema",
+        "@gnxi_kit//tree",
+    ],
+)

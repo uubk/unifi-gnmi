@@ -1,0 +1,25 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "targetutil",
+    srcs = ["target.go"],
+    importpath = "github.com/uubk/unifi-gnmi/controller/targetutil",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//unifiapi",
+        "@gnxi_kit//tree",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+    ],
+)
+
+go_test(
+    name = "targetutil_test",
+    srcs = ["error_test.go"],
+    deps = [
+        ":targetutil",
+        "//unifiapi",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+    ],
+)

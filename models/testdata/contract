@@ -1,0 +1,298 @@
+unifi-ap/ap kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/airtime-fairness kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/band-steering enum equal
+unifi-ap/ap/band-steering enum off
+unifi-ap/ap/band-steering enum prefer-5g
+unifi-ap/ap/band-steering kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/green-ap kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/led enum default
+unifi-ap/ap/led enum off
+unifi-ap/ap/led enum on
+unifi-ap/ap/led kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/led-brightness kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[{Min:0 Max:100}] Enum:[]} secret=false
+unifi-ap/ap/led-color kind=2 keys=[] type={Base:0 Pattern:#([0-9a-fA-F]{3}){1,2} Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/management-network kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/mesh kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/name kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/outdoor-mode enum default
+unifi-ap/ap/outdoor-mode enum off
+unifi-ap/ap/outdoor-mode enum on
+unifi-ap/ap/outdoor-mode kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio kind=1 keys=[band] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/antenna-gain kind=2 keys=[] type={Base:14 Pattern: Path: Ranges:[{Min:-99 Max:99}] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/antenna-id kind=2 keys=[] type={Base:14 Pattern: Path: Ranges:[{Min:-1 Max:9}] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/assisted-roaming kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/assisted-roaming-rssi-dbm kind=2 keys=[] type={Base:14 Pattern: Path: Ranges:[{Min:-80 Max:-60}] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/backup-channel kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/band enum 2.4-ghz
+unifi-ap/ap/radios/radio/band enum 5-ghz
+unifi-ap/ap/radios/radio/band enum 6-ghz
+unifi-ap/ap/radios/radio/band enum 60-ghz
+unifi-ap/ap/radios/radio/band enum sub-ghz
+unifi-ap/ap/radios/radio/band kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/channel kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/channel-optimization kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/dfs kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/hard-noise-floor kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/load-balancing kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/maximum-clients kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[{Min:1 Max:200}] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/minimum-rssi-dbm kind=2 keys=[] type={Base:14 Pattern: Path: Ranges:[{Min:-90 Max:-67}] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/minimum-rssi-enabled kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/name kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/sensitivity-dbm kind=2 keys=[] type={Base:14 Pattern: Path: Ranges:[{Min:-90 Max:-50}] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/sensitivity-enabled kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/transmit-power-dbm kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/transmit-power-mode enum auto
+unifi-ap/ap/radios/radio/transmit-power-mode enum custom
+unifi-ap/ap/radios/radio/transmit-power-mode enum disabled
+unifi-ap/ap/radios/radio/transmit-power-mode enum high
+unifi-ap/ap/radios/radio/transmit-power-mode enum low
+unifi-ap/ap/radios/radio/transmit-power-mode enum medium
+unifi-ap/ap/radios/radio/transmit-power-mode kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/width-mhz kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/radios/radio/wireless-uplink kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/snmp-contact kind=2 keys=[] type={Base:0 Pattern:.{0,255} Path: Ranges:[] Enum:[]} secret=false
+unifi-ap/ap/snmp-location kind=2 keys=[] type={Base:0 Pattern:.{0,255} Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/identity kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/identity/hostname kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/identity/name kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/mail kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/mail/authentication kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/mail/enabled kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/mail/host kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/mail/password kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=true
+unifi-controller/controller/mail/port kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[{Min:1 Max:65535}] Enum:[]} secret=false
+unifi-controller/controller/mail/sender kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/mail/ssl kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/mail/use-sender kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/mail/username kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/maintenance kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/maintenance/automatic-backups kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/maintenance/backup-schedule kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/maintenance/backup-timezone kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/maintenance/discoverable kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/maintenance/maximum-backups kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site kind=1 keys=[name] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ap-groups kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ap-groups/ap-group kind=1 keys=[name] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ap-groups/ap-group/device-macs kind=3 keys=[] type={Base:9 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ap-groups/ap-group/name kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/name kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/networks kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/networks/network kind=1 keys=[name] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/networks/network/enabled kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/networks/network/name kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/networks/network/purpose enum corporate
+unifi-controller/controller/sites/site/networks/network/purpose enum guest
+unifi-controller/controller/sites/site/networks/network/purpose enum remote-user-vpn
+unifi-controller/controller/sites/site/networks/network/purpose enum site-vpn
+unifi-controller/controller/sites/site/networks/network/purpose enum vlan-only
+unifi-controller/controller/sites/site/networks/network/purpose enum vpn-client
+unifi-controller/controller/sites/site/networks/network/purpose enum wan
+unifi-controller/controller/sites/site/networks/network/purpose kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/networks/network/vlan kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/networks/network/vlan-enabled kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile kind=1 keys=[name] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/authentication enum auto
+unifi-controller/controller/sites/site/port-profiles/port-profile/authentication enum force-authorized
+unifi-controller/controller/sites/site/port-profiles/port-profile/authentication enum force-unauthorized
+unifi-controller/controller/sites/site/port-profiles/port-profile/authentication enum mac-based
+unifi-controller/controller/sites/site/port-profiles/port-profile/authentication enum multi-host
+unifi-controller/controller/sites/site/port-profiles/port-profile/authentication kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/authentication-idle-timeout kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/autoneg kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/excluded-networks kind=3 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/forward-mode enum all
+unifi-controller/controller/sites/site/port-profiles/port-profile/forward-mode enum custom
+unifi-controller/controller/sites/site/port-profiles/port-profile/forward-mode enum disabled
+unifi-controller/controller/sites/site/port-profiles/port-profile/forward-mode enum native
+unifi-controller/controller/sites/site/port-profiles/port-profile/forward-mode kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/isolation kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/name kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/native-network kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/operation enum switch
+unifi-controller/controller/sites/site/port-profiles/port-profile/operation kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/poe-mode enum auto
+unifi-controller/controller/sites/site/port-profiles/port-profile/poe-mode enum off
+unifi-controller/controller/sites/site/port-profiles/port-profile/poe-mode kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/speed-mbps kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/storm-broadcast kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/storm-broadcast-level kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/storm-broadcast-rate kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/storm-control enum level
+unifi-controller/controller/sites/site/port-profiles/port-profile/storm-control enum rate
+unifi-controller/controller/sites/site/port-profiles/port-profile/storm-control kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/storm-multicast kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/storm-multicast-level kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/storm-multicast-rate kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/storm-unicast kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/storm-unicast-level kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/storm-unicast-rate kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/stp kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/stp-bpdu-guard kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/stp-edge enum auto
+unifi-controller/controller/sites/site/port-profiles/port-profile/stp-edge enum disabled
+unifi-controller/controller/sites/site/port-profiles/port-profile/stp-edge enum enabled
+unifi-controller/controller/sites/site/port-profiles/port-profile/stp-edge kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/stp-uplink kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/tagged-mode enum auto
+unifi-controller/controller/sites/site/port-profiles/port-profile/tagged-mode enum block-all
+unifi-controller/controller/sites/site/port-profiles/port-profile/tagged-mode enum custom
+unifi-controller/controller/sites/site/port-profiles/port-profile/tagged-mode kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/port-profiles/port-profile/voice-network kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/channel-optimization kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/channel-optimization/enabled kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/channel-optimization/schedule kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/country kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/country/code kind=2 keys=[] type={Base:0 Pattern:[0-9]{1,3} Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/locale kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/locale/timezone kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/management kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/management/alerts kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/management/automatic-upgrades kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/management/device-leds kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/management/ssh-enabled kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/management/ssh-keys kind=3 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=true
+unifi-controller/controller/sites/site/settings/management/ssh-password kind=2 keys=[] type={Base:0 Pattern:.{1,128} Path: Ranges:[] Enum:[]} secret=true
+unifi-controller/controller/sites/site/settings/management/ssh-username kind=2 keys=[] type={Base:0 Pattern:[_A-Za-z0-9][-_.A-Za-z0-9]{0,29} Path: Ranges:[] Enum:[]} secret=true
+unifi-controller/controller/sites/site/settings/management/upgrade-hour kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[{Min:0 Max:23}] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/remote-syslog kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/remote-syslog/all-contents kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/remote-syslog/enabled kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/remote-syslog/host kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/remote-syslog/port kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[{Min:1 Max:65535}] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/switching kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/switching/automatic-edge-detection kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/switching/dhcp-snooping kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/switching/excluded-switches kind=3 keys=[] type={Base:9 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/switching/fallback-network kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/switching/flow-control kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/switching/jumbo-frames kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/switching/link-debounce-ms kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[{Min:0 Max:0} {Min:100 Max:100} {Min:200 Max:200} {Min:300 Max:300} {Min:400 Max:400} {Min:500 Max:500} {Min:600 Max:600} {Min:700 Max:700} {Min:800 Max:800} {Min:900 Max:900} {Min:1000 Max:1000} {Min:1100 Max:1100} {Min:1200 Max:1200} {Min:1300 Max:1300} {Min:1400 Max:1400} {Min:1500 Max:1500} {Min:1600 Max:1600} {Min:1700 Max:1700} {Min:1800 Max:1800} {Min:1900 Max:1900} {Min:2000 Max:2000} {Min:2100 Max:2100} {Min:2200 Max:2200} {Min:2300 Max:2300} {Min:2400 Max:2400} {Min:2500 Max:2500} {Min:2600 Max:2600} {Min:2700 Max:2700} {Min:2800 Max:2800} {Min:2900 Max:2900} {Min:3000 Max:3000} {Min:3100 Max:3100} {Min:3200 Max:3200} {Min:3300 Max:3300} {Min:3400 Max:3400} {Min:3500 Max:3500} {Min:3600 Max:3600} {Min:3700 Max:3700} {Min:3800 Max:3800} {Min:3900 Max:3900} {Min:4000 Max:4000} {Min:4100 Max:4100} {Min:4200 Max:4200} {Min:4300 Max:4300} {Min:4400 Max:4400} {Min:4500 Max:4500} {Min:4600 Max:4600} {Min:4700 Max:4700} {Min:4800 Max:4800} {Min:4900 Max:4900} {Min:5000 Max:5000}] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/switching/poe-staging-delay-ms kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[{Min:0 Max:0} {Min:200 Max:200} {Min:400 Max:400} {Min:600 Max:600} {Min:800 Max:800} {Min:1000 Max:1000} {Min:1200 Max:1200} {Min:1400 Max:1400} {Min:1600 Max:1600} {Min:1800 Max:1800} {Min:2000 Max:2000}] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/switching/port-authentication kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/switching/spanning-tree enum disabled
+unifi-controller/controller/sites/site/settings/switching/spanning-tree enum rstp
+unifi-controller/controller/sites/site/settings/switching/spanning-tree enum stp
+unifi-controller/controller/sites/site/settings/switching/spanning-tree kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/time-servers kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/time-servers/server-1 kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/time-servers/server-2 kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/time-servers/server-3 kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/time-servers/server-4 kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/wireless-uplink kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/wireless-uplink/enabled kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/settings/wireless-uplink/mesh-key kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=true
+unifi-controller/controller/sites/site/settings/wireless-uplink/mesh-ssid kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=true
+unifi-controller/controller/sites/site/settings/wireless-uplink/type kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ssids kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ssids/ssid kind=1 keys=[name] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ssids/ssid/ap-group-mode enum all
+unifi-controller/controller/sites/site/ssids/ssid/ap-group-mode enum devices
+unifi-controller/controller/sites/site/ssids/ssid/ap-group-mode enum groups
+unifi-controller/controller/sites/site/ssids/ssid/ap-group-mode kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ssids/ssid/ap-groups kind=3 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ssids/ssid/bands enum 2.4-ghz
+unifi-controller/controller/sites/site/ssids/ssid/bands enum 5-ghz
+unifi-controller/controller/sites/site/ssids/ssid/bands enum 6-ghz
+unifi-controller/controller/sites/site/ssids/ssid/bands kind=3 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ssids/ssid/enabled kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ssids/ssid/hidden kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ssids/ssid/name kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ssids/ssid/network kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ssids/ssid/passphrase kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=true
+unifi-controller/controller/sites/site/ssids/ssid/security enum open
+unifi-controller/controller/sites/site/ssids/ssid/security enum osen
+unifi-controller/controller/sites/site/ssids/ssid/security enum wep
+unifi-controller/controller/sites/site/ssids/ssid/security enum wpa-enterprise
+unifi-controller/controller/sites/site/ssids/ssid/security enum wpa-personal
+unifi-controller/controller/sites/site/ssids/ssid/security kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ssids/ssid/wpa-mode enum auto
+unifi-controller/controller/sites/site/ssids/ssid/wpa-mode enum wpa1
+unifi-controller/controller/sites/site/ssids/ssid/wpa-mode enum wpa2
+unifi-controller/controller/sites/site/ssids/ssid/wpa-mode kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ssids/ssid/wpa3 kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-controller/controller/sites/site/ssids/ssid/wpa3-transition kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/fallback-network kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/flow-control kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/jumbo-frames kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/led enum default
+unifi-switch/switch/led enum off
+unifi-switch/switch/led enum on
+unifi-switch/switch/led kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/led-brightness kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[{Min:0 Max:100}] Enum:[]} secret=false
+unifi-switch/switch/led-color kind=2 keys=[] type={Base:0 Pattern:#([0-9a-fA-F]{3}){1,2} Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/management-network kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/name kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/port-authentication kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports kind=0 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port kind=1 keys=[index] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/authentication enum auto
+unifi-switch/switch/ports/port/authentication enum force-authorized
+unifi-switch/switch/ports/port/authentication enum force-unauthorized
+unifi-switch/switch/ports/port/authentication enum mac-based
+unifi-switch/switch/ports/port/authentication enum multi-host
+unifi-switch/switch/ports/port/authentication kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/authentication-idle-timeout kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/autoneg kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/excluded-networks kind=3 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/forward-mode enum all
+unifi-switch/switch/ports/port/forward-mode enum custom
+unifi-switch/switch/ports/port/forward-mode enum disabled
+unifi-switch/switch/ports/port/forward-mode enum native
+unifi-switch/switch/ports/port/forward-mode kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/index kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/isolation kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/lag-members kind=3 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/name kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/native-network kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/operation enum aggregate
+unifi-switch/switch/ports/port/operation enum mirror
+unifi-switch/switch/ports/port/operation enum routed
+unifi-switch/switch/ports/port/operation enum routed-aggregate
+unifi-switch/switch/ports/port/operation enum switch
+unifi-switch/switch/ports/port/operation kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/poe-mode enum auto
+unifi-switch/switch/ports/port/poe-mode enum off
+unifi-switch/switch/ports/port/poe-mode enum passive-24v
+unifi-switch/switch/ports/port/poe-mode enum passthrough
+unifi-switch/switch/ports/port/poe-mode kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/profile kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/speed-mbps kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/storm-broadcast kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/storm-broadcast-level kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/storm-broadcast-rate kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/storm-control enum level
+unifi-switch/switch/ports/port/storm-control enum rate
+unifi-switch/switch/ports/port/storm-control kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/storm-multicast kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/storm-multicast-level kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/storm-multicast-rate kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/storm-unicast kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/storm-unicast-level kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/storm-unicast-rate kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/stp kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/stp-bpdu-guard kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/stp-edge enum auto
+unifi-switch/switch/ports/port/stp-edge enum disabled
+unifi-switch/switch/ports/port/stp-edge enum enabled
+unifi-switch/switch/ports/port/stp-edge kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/stp-uplink kind=2 keys=[] type={Base:11 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/tagged-mode enum auto
+unifi-switch/switch/ports/port/tagged-mode enum block-all
+unifi-switch/switch/ports/port/tagged-mode enum custom
+unifi-switch/switch/ports/port/tagged-mode kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/ports/port/voice-network kind=2 keys=[] type={Base:0 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/snmp-contact kind=2 keys=[] type={Base:0 Pattern:.{0,255} Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/snmp-location kind=2 keys=[] type={Base:0 Pattern:.{0,255} Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/spanning-tree enum disabled
+unifi-switch/switch/spanning-tree enum rstp
+unifi-switch/switch/spanning-tree enum stp
+unifi-switch/switch/spanning-tree kind=2 keys=[] type={Base:2 Pattern: Path: Ranges:[] Enum:[]} secret=false
+unifi-switch/switch/stp-priority kind=2 keys=[] type={Base:1 Pattern: Path: Ranges:[{Min:0 Max:0} {Min:4096 Max:4096} {Min:8192 Max:8192} {Min:12288 Max:12288} {Min:16384 Max:16384} {Min:20480 Max:20480} {Min:24576 Max:24576} {Min:28672 Max:28672} {Min:32768 Max:32768} {Min:36864 Max:36864} {Min:40960 Max:40960} {Min:45056 Max:45056} {Min:49152 Max:49152} {Min:53248 Max:53248} {Min:57344 Max:57344} {Min:61440 Max:61440}] Enum:[]} secret=false

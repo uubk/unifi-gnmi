@@ -1,0 +1,443 @@
+module unifi-controller {
+  yang-version 1.1;
+  namespace "urn:unifi:controller";
+  prefix uc;
+
+  import ietf-yang-types { prefix yang; }
+
+  organization "unifi-gnmi";
+  description "Configuration of a UniFi controller.";
+
+  revision 2026-12-03;
+  extension secret { description "A sensitive value."; }
+
+  container controller {
+    container sites {
+      presence "Configured.";
+      list site {
+        key "name";
+        leaf name {
+          type string;
+        }
+        container settings {
+          presence "Configured.";
+          container management {
+            presence "Configured.";
+            leaf device-leds {
+              type boolean;
+            }
+            leaf automatic-upgrades {
+              type boolean;
+            }
+            leaf upgrade-hour {
+              type uint32 { range "0..23"; }
+            }
+            leaf alerts {
+              type boolean;
+            }
+            leaf ssh-enabled {
+              type boolean;
+            }
+            leaf ssh-username {
+              uc:secret;
+              type string { pattern "[_A-Za-z0-9][-_.A-Za-z0-9]{0,29}"; }
+            }
+            leaf ssh-password {
+              uc:secret;
+              type string { pattern ".{1,128}"; }
+            }
+            leaf-list ssh-keys {
+              uc:secret;
+              type string;
+              ordered-by user;
+            }
+          }
+          container time-servers {
+            presence "Configured.";
+            leaf server-1 {
+              type string;
+            }
+            leaf server-2 {
+              type string;
+            }
+            leaf server-3 {
+              type string;
+            }
+            leaf server-4 {
+              type string;
+            }
+          }
+          container country {
+            presence "Configured.";
+            leaf code {
+              type string { pattern "[0-9]{1,3}"; }
+            }
+          }
+          container locale {
+            presence "Configured.";
+            leaf timezone {
+              type string;
+            }
+          }
+          container switching {
+            presence "Configured.";
+            leaf spanning-tree {
+              type enumeration {
+                enum "stp";
+                enum "rstp";
+                enum "disabled";
+              }
+            }
+            leaf jumbo-frames {
+              type boolean;
+            }
+            leaf flow-control {
+              type boolean;
+            }
+            leaf dhcp-snooping {
+              type boolean;
+            }
+            leaf port-authentication {
+              type boolean;
+            }
+            leaf fallback-network {
+              type string;
+            }
+            leaf automatic-edge-detection {
+              type boolean;
+            }
+            leaf poe-staging-delay-ms {
+              type uint32 { range "0 | 200 | 400 | 600 | 800 | 1000 | 1200 | 1400 | 1600 | 1800 | 2000"; }
+            }
+            leaf link-debounce-ms {
+              type uint32 { range "0 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000 | 1100 | 1200 | 1300 | 1400 | 1500 | 1600 | 1700 | 1800 | 1900 | 2000 | 2100 | 2200 | 2300 | 2400 | 2500 | 2600 | 2700 | 2800 | 2900 | 3000 | 3100 | 3200 | 3300 | 3400 | 3500 | 3600 | 3700 | 3800 | 3900 | 4000 | 4100 | 4200 | 4300 | 4400 | 4500 | 4600 | 4700 | 4800 | 4900 | 5000"; }
+            }
+            leaf-list excluded-switches {
+              type yang:mac-address;
+              ordered-by user;
+            }
+          }
+          container channel-optimization {
+            presence "Configured.";
+            leaf enabled {
+              type boolean;
+            }
+            leaf schedule {
+              type string;
+            }
+          }
+          container wireless-uplink {
+            presence "Configured.";
+            leaf enabled {
+              type boolean;
+            }
+            leaf type {
+              type string;
+            }
+            leaf mesh-ssid {
+              uc:secret;
+              type string;
+            }
+            leaf mesh-key {
+              uc:secret;
+              type string;
+            }
+          }
+          container remote-syslog {
+            presence "Configured.";
+            leaf enabled {
+              type boolean;
+            }
+            leaf host {
+              type string;
+            }
+            leaf port {
+              type uint32 { range "1..65535"; }
+            }
+            leaf all-contents {
+              type boolean;
+            }
+          }
+        }
+        container networks {
+          presence "Configured.";
+          list network {
+            key "name";
+            leaf name {
+              type string;
+            }
+            leaf vlan {
+              type uint32;
+            }
+            leaf vlan-enabled {
+              type boolean;
+            }
+            leaf enabled {
+              type boolean;
+            }
+            leaf purpose {
+              type enumeration {
+                enum "corporate";
+                enum "guest";
+                enum "remote-user-vpn";
+                enum "site-vpn";
+                enum "vlan-only";
+                enum "vpn-client";
+                enum "wan";
+              }
+            }
+          }
+        }
+        container port-profiles {
+          presence "Configured.";
+          list port-profile {
+            key "name";
+            leaf name {
+              type string;
+            }
+            leaf forward-mode {
+              type enumeration {
+                enum "all";
+                enum "native";
+                enum "custom";
+                enum "disabled";
+              }
+            }
+            leaf native-network {
+              type string;
+            }
+            leaf tagged-mode {
+              type enumeration {
+                enum "auto";
+                enum "block-all";
+                enum "custom";
+              }
+            }
+            leaf-list excluded-networks {
+              type string;
+              ordered-by user;
+            }
+            leaf voice-network {
+              type string;
+            }
+            leaf operation {
+              type enumeration {
+                enum "switch";
+              }
+            }
+            leaf poe-mode {
+              type enumeration {
+                enum "auto";
+                enum "off";
+              }
+            }
+            leaf speed-mbps {
+              type uint32;
+            }
+            leaf autoneg {
+              type boolean;
+            }
+            leaf isolation {
+              type boolean;
+            }
+            leaf stp {
+              type boolean;
+            }
+            leaf stp-bpdu-guard {
+              type boolean;
+            }
+            leaf stp-uplink {
+              type boolean;
+            }
+            leaf stp-edge {
+              type enumeration {
+                enum "auto";
+                enum "enabled";
+                enum "disabled";
+              }
+            }
+            leaf storm-control {
+              type enumeration {
+                enum "level";
+                enum "rate";
+              }
+            }
+            leaf authentication {
+              type enumeration {
+                enum "auto";
+                enum "force-authorized";
+                enum "force-unauthorized";
+                enum "mac-based";
+                enum "multi-host";
+              }
+            }
+            leaf authentication-idle-timeout {
+              type uint32;
+            }
+            leaf storm-broadcast {
+              type boolean;
+            }
+            leaf storm-broadcast-level {
+              type uint32;
+            }
+            leaf storm-broadcast-rate {
+              type uint32;
+            }
+            leaf storm-multicast {
+              type boolean;
+            }
+            leaf storm-multicast-level {
+              type uint32;
+            }
+            leaf storm-multicast-rate {
+              type uint32;
+            }
+            leaf storm-unicast {
+              type boolean;
+            }
+            leaf storm-unicast-level {
+              type uint32;
+            }
+            leaf storm-unicast-rate {
+              type uint32;
+            }
+          }
+        }
+        container ssids {
+          presence "Configured.";
+          list ssid {
+            key "name";
+            leaf name {
+              type string;
+            }
+            leaf enabled {
+              type boolean;
+            }
+            leaf network {
+              type string;
+            }
+            leaf security {
+              type enumeration {
+                enum "open";
+                enum "wpa-personal";
+                enum "wep";
+                enum "wpa-enterprise";
+                enum "osen";
+              }
+            }
+            leaf wpa-mode {
+              type enumeration {
+                enum "auto";
+                enum "wpa1";
+                enum "wpa2";
+              }
+            }
+            leaf wpa3 {
+              type boolean;
+            }
+            leaf wpa3-transition {
+              type boolean;
+            }
+            leaf passphrase {
+              uc:secret;
+              type string;
+            }
+            leaf hidden {
+              type boolean;
+            }
+            leaf-list bands {
+              type enumeration {
+                enum "2.4-ghz";
+                enum "5-ghz";
+                enum "6-ghz";
+              }
+              ordered-by user;
+            }
+            leaf ap-group-mode {
+              type enumeration {
+                enum "all";
+                enum "groups";
+                enum "devices";
+              }
+            }
+            leaf-list ap-groups {
+              type string;
+              ordered-by user;
+            }
+          }
+        }
+        container ap-groups {
+          presence "Configured.";
+          list ap-group {
+            key "name";
+            leaf name {
+              type string;
+            }
+            leaf-list device-macs {
+              type yang:mac-address;
+              ordered-by user;
+            }
+          }
+        }
+      }
+    }
+    container identity {
+      presence "Configured.";
+      leaf name {
+        type string;
+      }
+      leaf hostname {
+        type string;
+      }
+    }
+    container maintenance {
+      presence "Configured.";
+      leaf automatic-backups {
+        type boolean;
+      }
+      leaf backup-schedule {
+        type string;
+      }
+      leaf backup-timezone {
+        type string;
+      }
+      leaf maximum-backups {
+        type uint32;
+      }
+      leaf discoverable {
+        type boolean;
+      }
+    }
+    container mail {
+      presence "Configured.";
+      leaf enabled {
+        type boolean;
+      }
+      leaf host {
+        type string;
+      }
+      leaf port {
+        type uint32 { range "1..65535"; }
+      }
+      leaf sender {
+        type string;
+      }
+      leaf use-sender {
+        type boolean;
+      }
+      leaf ssl {
+        type boolean;
+      }
+      leaf authentication {
+        type boolean;
+      }
+      leaf username {
+        type string;
+      }
+      leaf password {
+        uc:secret;
+        type string;
+      }
+    }
+  }
+}

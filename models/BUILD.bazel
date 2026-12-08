@@ -1,0 +1,26 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+# gazelle:resolve go github.com/uubk/gnxi-kit/schema @gnxi_kit//schema
+
+go_library(
+    name = "models",
+    srcs = [
+        "gateway.go",
+        "models.go",
+        "settings.go",
+    ],
+    importpath = "github.com/uubk/unifi-gnmi/models",
+    visibility = ["//visibility:public"],
+    deps = ["@gnxi_kit//schema"],
+)
+
+go_test(
+    name = "models_test",
+    srcs = ["models_test.go"],
+    data = ["//yang:modules"] + glob(["testdata/**"]),
+    deps = [
+        ":models",
+        "//internal/yanggen",
+        "@gnxi_kit//schema",
+    ],
+)

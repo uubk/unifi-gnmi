@@ -1,0 +1,36 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+# gazelle:resolve go github.com/uubk/gnxi-kit/gnoi @gnxi_kit//gnoi
+
+go_library(
+    name = "gnoi",
+    srcs = ["device.go"],
+    importpath = "github.com/uubk/unifi-gnmi/gnoi",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//controller/targetutil",
+        "//unifiapi",
+        "@com_github_openconfig_gnoi//healthz",
+        "@com_github_openconfig_gnoi//os",
+        "@com_github_openconfig_gnoi//system",
+        "@com_github_openconfig_gnoi//types",
+        "@gnxi_kit//gnoi",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+    ],
+)
+
+go_test(
+    name = "gnoi_test",
+    srcs = ["device_test.go"],
+    deps = [
+        ":gnoi",
+        "//controller/targettest",
+        "//unifiapi",
+        "@com_github_openconfig_gnoi//healthz",
+        "@com_github_openconfig_gnoi//os",
+        "@com_github_openconfig_gnoi//system",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+    ],
+)

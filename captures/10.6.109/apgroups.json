@@ -1,0 +1,12 @@
+[
+ {
+  "_id": "5fc17cf13464695abc6d554d",
+  "attr_hidden_id": "default",
+  "attr_no_delete": true,
+  "device_macs": [
+   "02:00:00:00:00:0e"
+  ],
+  "for_wlanconf": false,
+  "name": "name-48"
+ }
+]

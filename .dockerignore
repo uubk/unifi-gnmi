@@ -1,0 +1,3 @@
+# Dotfiles hold local credentials (.unifi-pwd, .unifi-api-key) and tool state.
+.*
+bazel-*

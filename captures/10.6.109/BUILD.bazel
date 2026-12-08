@@ -1,0 +1,5 @@
+filegroup(
+    name = "captures",
+    srcs = glob(["*.json"]),
+    visibility = ["//:__subpackages__"],
+)
