@@ -387,7 +387,7 @@ func testGateway(t *testing.T, insecure bool) {
 	if sync, e := stream.Recv(); e != nil || !sync.GetSyncResponse() {
 		t.Fatal(sync, e)
 	}
-	testTelemetry(metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer stream-token"), admin, t, client, sw)
+	testTelemetry(metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer stream-token"), admin, t, client, f, sw)
 	system := sp.NewSystemClient(cc)
 	if _, e = system.Reboot(admin, &sp.RebootRequest{Method: sp.RebootMethod_COLD}); status.Code(e) != codes.Unimplemented {
 		t.Fatal(e)

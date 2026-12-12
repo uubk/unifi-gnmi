@@ -7,11 +7,13 @@ import (
 
 	pb "github.com/openconfig/gnmi/proto/gnmi"
 	"github.com/uubk/gnxi-kit/gnmitest"
+	"github.com/uubk/unifi-gnmi/internal/unififake"
+	"github.com/uubk/unifi-gnmi/unifiapi"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-func testTelemetry(ctx, admin context.Context, t *testing.T, client pb.GNMIClient, forbidden string) {
+func testTelemetry(ctx, admin context.Context, t *testing.T, client pb.GNMIClient, f *unififake.Controller, forbidden string) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	const mac = "02:00:00:00:00:08"
@@ -80,4 +82,16 @@ func testTelemetry(ctx, admin context.Context, t *testing.T, client pb.GNMIClien
 	if sync, err := stream.Recv(); err != nil || !sync.GetSyncResponse() {
 		t.Fatal(sync, err)
 	}
+	setState := func(state string) {
+		if err := f.Change(unifiapi.Devices, "67051d59300b22442c6a130a", unifiapi.Object{"state": []byte(state)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setState("0")
+	r, err := stream.Recv()
+	if err != nil || len(r.GetUpdate().GetDelete()) == 0 || len(r.GetUpdate().GetUpdate()) != 0 {
+		t.Fatalf("offline: %d deletes, %d updates, %v", len(r.GetUpdate().GetDelete()), len(r.GetUpdate().GetUpdate()), err)
+	}
+	setState("1")
+	recvPorts()
 }

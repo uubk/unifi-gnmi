@@ -159,8 +159,13 @@ func (o Object) String(key string) string {
 	_ = json.Unmarshal(o[key], &s)
 	return s
 }
+
+func Connected(device Object) bool {
+	var state int
+	return json.Unmarshal(device["state"], &state) == nil && state == 1
+}
+
 func Applied(device Object) bool {
 	v := device.String("cfgversion")
-	var state int
-	return v != "" && device.String("known_cfgversion") == v && json.Unmarshal(device["state"], &state) == nil && state == 1
+	return v != "" && device.String("known_cfgversion") == v && Connected(device)
 }
