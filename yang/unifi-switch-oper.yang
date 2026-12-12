@@ -13,6 +13,32 @@ module unifi-switch-oper {
 
   container switch-oper {
     config false;
+    container system {
+      leaf memory-total-bytes {
+        type uint64;
+      }
+      leaf memory-free-bytes {
+        type uint64;
+      }
+      leaf uptime-seconds {
+        type uint64;
+      }
+      leaf cpu-utilisation-percent {
+        type decimal64 { fraction-digits 2; }
+      }
+      leaf temperature-celsius {
+        type decimal64 { fraction-digits 2; }
+      }
+      leaf poe-max-power-watts {
+        type decimal64 { fraction-digits 2; }
+      }
+      leaf poe-effective-budget-watts {
+        type decimal64 { fraction-digits 2; }
+      }
+      leaf poe-used-power-watts {
+        type decimal64 { fraction-digits 2; }
+      }
+    }
     list port {
       key "index";
       leaf index {
@@ -20,6 +46,9 @@ module unifi-switch-oper {
       }
       leaf name {
         type string;
+      }
+      leaf enabled {
+        type boolean;
       }
       leaf link-up {
         type boolean;
@@ -29,6 +58,12 @@ module unifi-switch-oper {
       }
       leaf full-duplex {
         type boolean;
+      }
+      leaf media {
+        type string;
+      }
+      leaf link-down-count {
+        type yang:counter64;
       }
       leaf poe-mode {
         type string;
@@ -40,6 +75,18 @@ module unifi-switch-oper {
         type string;
       }
       leaf spanning-tree-state {
+        type string;
+      }
+      leaf spanning-tree-role {
+        type string;
+      }
+      leaf spanning-tree-path-cost {
+        type uint32;
+      }
+      leaf spanning-tree-edge-port {
+        type boolean;
+      }
+      leaf spanning-tree-bridge-id {
         type string;
       }
       leaf received-bytes {
@@ -54,6 +101,18 @@ module unifi-switch-oper {
       leaf sent-packets {
         type yang:counter64;
       }
+      leaf received-broadcast-packets {
+        type yang:counter64;
+      }
+      leaf sent-broadcast-packets {
+        type yang:counter64;
+      }
+      leaf received-multicast-packets {
+        type yang:counter64;
+      }
+      leaf sent-multicast-packets {
+        type yang:counter64;
+      }
       leaf receive-errors {
         type yang:counter64;
       }
@@ -65,6 +124,30 @@ module unifi-switch-oper {
       }
       leaf transmit-drops {
         type yang:counter64;
+      }
+      leaf sfp-temperature-celsius {
+        type decimal64 { fraction-digits 2; }
+      }
+      leaf sfp-rx-power-dbm {
+        type decimal64 { fraction-digits 2; }
+      }
+      leaf sfp-tx-power-dbm {
+        type decimal64 { fraction-digits 2; }
+      }
+      leaf sfp-rx-fault {
+        type boolean;
+      }
+      leaf sfp-tx-fault {
+        type boolean;
+      }
+      list spanning-tree-instance {
+        key "mst";
+        leaf mst {
+          type uint32;
+        }
+        leaf state-change-count {
+          type yang:counter64;
+        }
       }
       list lldp-neighbor {
         key "chassis-id port-id";

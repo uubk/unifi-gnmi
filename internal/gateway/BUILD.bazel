@@ -47,6 +47,7 @@ go_library(
         "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//codes",
         "@org_golang_google_grpc//credentials",
+        "@org_golang_google_grpc//keepalive",
         "@org_golang_google_grpc//status",
     ],
 )
@@ -60,6 +61,7 @@ go_test(
         "settings_test.go",
         "status_runtime_test.go",
         "status_test.go",
+        "telemetry_test.go",
     ],
     data = [
         "//captures/10.6.109:captures",

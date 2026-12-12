@@ -69,16 +69,47 @@ func setOutcome(err error, changed bool) string {
 	}
 }
 
+type deviceServer struct{ *gnmi.Server }
+
+func (d deviceServer) Capabilities(ctx context.Context, req *pb.CapabilityRequest) (*pb.CapabilityResponse, error) {
+	resp, err := d.Server.Capabilities(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	resp.SupportedEncodings = append(resp.SupportedEncodings, pb.Encoding_PROTO)
+	return resp, nil
+}
+
+func (d deviceServer) Get(ctx context.Context, req *pb.GetRequest) (*pb.GetResponse, error) {
+	if req.GetEncoding() == pb.Encoding_PROTO {
+		return d.TelemetryGet(ctx, req)
+	}
+	return d.Server.Get(ctx, req)
+}
+
+func (d deviceServer) Subscribe(stream pb.GNMI_SubscribeServer) error {
+	// The mux replays the validated list. Keep JSON on the ordinary path resolver.
+	req, err := stream.Recv()
+	if err != nil {
+		return err
+	}
+	replay := &firstStream{GNMI_SubscribeServer: stream, first: req}
+	if req.GetSubscribe().GetEncoding() == pb.Encoding_PROTO {
+		return d.TelemetrySubscribe(replay, nil)
+	}
+	return d.Server.Subscribe(replay)
+}
+
 // gnmiService routes the gateway's own models beside the controller at the
 // empty target. Named targets go to their device models alone.
 type gnmiService struct {
 	pb.UnimplementedGNMIServer
-	devices *gnmi.Mux[*gnmi.Server]
+	devices *gnmi.Mux[pb.GNMIServer]
 	own     *gnmi.Server
 	gate    *auth.Gate
 }
 
-func newGNMIService(devices *gnmi.Mux[*gnmi.Server], own *gnmi.Server, gate *auth.Gate) *gnmiService {
+func newGNMIService(devices *gnmi.Mux[pb.GNMIServer], own *gnmi.Server, gate *auth.Gate) *gnmiService {
 	return &gnmiService{devices: devices, own: own, gate: gate}
 }
 

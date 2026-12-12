@@ -114,6 +114,11 @@ func deviceRead(project func(object, []object) (row, error)) func(context.Contex
 		if mac == "" || d.String("mac") != mac {
 			return nil, fmt.Errorf("response does not identify target %q", mac)
 		}
+		// Network retains the last tables offline. Publish an empty tree so
+		// subscribers get deletes without waiting for the clients request.
+		if !unifiapi.Connected(d) {
+			return row{}, nil
+		}
 		clients, err := c.List(ctx, site, unifiapi.Clients)
 		if err != nil {
 			return nil, err

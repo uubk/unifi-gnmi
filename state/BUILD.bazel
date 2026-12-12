@@ -8,6 +8,7 @@ go_test(
     srcs = [
         "poller_test.go",
         "state_test.go",
+        "switch_test.go",
     ],
     data = [
         "//captures/10.6.109:captures",
