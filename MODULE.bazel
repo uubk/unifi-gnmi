@@ -2,10 +2,10 @@ module(name = "unifi_gnmi")
 
 bazel_dep(name = "gnxi_kit")
 
-# gnxi-kit v1.0.0, which no registry holds.
+# gnxi-kit v1.1.0, which no registry holds.
 git_override(
     module_name = "gnxi_kit",
-    commit = "f049ae9b5c40dca71628a26a07ceb131db103543",
+    commit = "e4020c2f40fe945ffa9a585a5b892ea54fb1bf8d",
     remote = "https://github.com/uubk/gnxi-kit.git",
 )
 

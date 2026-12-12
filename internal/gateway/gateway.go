@@ -146,7 +146,7 @@ func serve(parent context.Context, l listeners, c Config, log *slog.Logger) erro
 		workers.Go(func() { acc.Credentials.Watch(ctx, time.Second) })
 	}
 	if l.metrics != nil {
-		workers.Go(func() { metrics.Serve(ctx, l.metrics, metrics.Handler(reg, f.statuses.metrics), log) })
+		workers.Go(func() { _ = metrics.Serve(ctx, l.metrics, metrics.Handler(reg, f.statuses.metrics), log) })
 	}
 	opts := []grpc.ServerOption{
 		grpc.ChainUnaryInterceptor(calls.Unary, gate.Unary()),
