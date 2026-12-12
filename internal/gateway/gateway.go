@@ -59,6 +59,11 @@ func Run(ctx context.Context, c Config, log *slog.Logger) error {
 	return serve(ctx, l, c, log)
 }
 
+// Serve runs the gateway on a caller-bound gRPC listener without metrics.
+func Serve(ctx context.Context, l net.Listener, acc access.Flags, log *slog.Logger) error {
+	return serve(ctx, listeners{gnmi: l}, Config{Access: acc}, log)
+}
+
 func serve(parent context.Context, l listeners, c Config, log *slog.Logger) error {
 	defer l.close()
 	places, err := c.Access.Open()
