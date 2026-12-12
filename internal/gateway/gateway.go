@@ -21,6 +21,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
+	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/status"
 )
 
@@ -142,7 +143,12 @@ func serve(parent context.Context, l listeners, c Config, log *slog.Logger) erro
 	if l.metrics != nil {
 		workers.Go(func() { metrics.Serve(ctx, l.metrics, metrics.Handler(reg, f.statuses.metrics), log) })
 	}
-	opts := []grpc.ServerOption{grpc.ChainUnaryInterceptor(calls.Unary, gate.Unary()), grpc.ChainStreamInterceptor(calls.Stream, gate.Stream()), grpc.WaitForHandlers(true)}
+	opts := []grpc.ServerOption{
+		grpc.ChainUnaryInterceptor(calls.Unary, gate.Unary()),
+		grpc.ChainStreamInterceptor(calls.Stream, gate.Stream()),
+		grpc.WaitForHandlers(true),
+		grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{MinTime: 30 * time.Second}),
+	}
 	if serverTLS := gs.ServerTLS(); serverTLS != nil {
 		opts = append(opts, grpc.Creds(credentials.NewTLS(serverTLS)))
 	}
