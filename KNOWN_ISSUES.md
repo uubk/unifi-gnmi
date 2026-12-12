@@ -1,5 +1,7 @@
 # Known issues
 
+- PROTO Get and Subscribe are available on switch and AP targets only. Controller and gateway reads require JSON or JSON_IETF.
+
 - gNOI OS.Install is unimplemented: devices fetch firmware by URL rather than receiving an installation stream. Activate accepts only the controller's offered upgrade.
 - The Network `upgrade` command takes a MAC, not a firmware version or adoption ID. The offer or adoption can change between Activate's final read and the command; neither check is atomic. The adoption check before Reboot has the same limit.
 

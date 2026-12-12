@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -70,7 +71,7 @@ func testGateway(t *testing.T, insecure bool) {
 	}
 	defer f.Close()
 	tlsDir, secrets, settings := t.TempDir(), t.TempDir(), t.TempDir()
-	for name, value := range map[string]string{access.CredentialsKey: "token operator admin admin-token\ntoken writer read-write write-token\ntoken observer read-only read-token targets=" + sw + "\n", APIKeyKey: f.Config().APIKey} {
+	for name, value := range map[string]string{access.CredentialsKey: "token operator admin admin-token\ntoken writer read-write write-token\ntoken observer read-only read-token targets=" + sw + "\ntoken telemetry read-only stream-token targets=02:00:00:00:00:08\n", APIKeyKey: f.Config().APIKey} {
 		if err := os.WriteFile(filepath.Join(secrets, name), []byte(value), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -148,6 +149,13 @@ func testGateway(t *testing.T, insecure bool) {
 		r, e := caps(c)
 		if e != nil {
 			t.Fatal(e)
+		}
+		enc := []pb.Encoding{pb.Encoding_JSON, pb.Encoding_JSON_IETF}
+		if id != "" {
+			enc = append(enc, pb.Encoding_PROTO)
+		}
+		if !slices.Equal(r.SupportedEncodings, enc) {
+			t.Errorf("%s encodings: %v, want %v", kind, r.SupportedEncodings, enc)
 		}
 		m := r.GetSupportedModels()
 		if len(m) < 2 || m[0].Name != "unifi-"+kind || m[1].Name != m[0].Name+"-oper" {
@@ -379,6 +387,7 @@ func testGateway(t *testing.T, insecure bool) {
 	if sync, e := stream.Recv(); e != nil || !sync.GetSyncResponse() {
 		t.Fatal(sync, e)
 	}
+	testTelemetry(metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer stream-token"), admin, t, client, sw)
 	system := sp.NewSystemClient(cc)
 	if _, e = system.Reboot(admin, &sp.RebootRequest{Method: sp.RebootMethod_COLD}); status.Code(e) != codes.Unimplemented {
 		t.Fatal(e)

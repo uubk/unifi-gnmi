@@ -154,7 +154,7 @@ func serve(parent context.Context, l listeners, c Config, log *slog.Logger) erro
 	}
 	srv := grpc.NewServer(opts...)
 	gs.Register(srv)
-	mux := gnmi.NewMux(func(ctx context.Context, name string) (*gnmi.Server, context.Context, error) {
+	mux := gnmi.NewMux(func(ctx context.Context, name string) (pb.GNMIServer, context.Context, error) {
 		v, life, err := registry.Resolve(ctx, name)
 		return v.gnmi, life, err
 	})

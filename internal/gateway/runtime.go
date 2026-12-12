@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	pb "github.com/openconfig/gnmi/proto/gnmi"
 	"github.com/uubk/gnxi-kit/access"
 	"github.com/uubk/gnxi-kit/gnmi"
 	kitgnoi "github.com/uubk/gnxi-kit/gnoi"
@@ -29,7 +30,7 @@ import (
 )
 
 type services struct {
-	gnmi *gnmi.Server
+	gnmi pb.GNMIServer
 	gnoi kitgnoi.Backend
 }
 
@@ -392,6 +393,10 @@ func openTarget(r *runtime, init context.Context, name string, target configTarg
 		}
 	})
 	writer := countedWriter{Writer: t, name: name, sets: f.sets}
-	v := services{gnmi: gnmi.NewServer(gnmi.Model{Schema: config, Source: writer}, f.log, gnmi.Model{Schema: area.Schema, Source: poller})}
+	server := gnmi.NewServer(gnmi.Model{Schema: config, Source: writer}, f.log, gnmi.Model{Schema: area.Schema, Source: poller})
+	v := services{gnmi: server}
+	if mac != "" {
+		v.gnmi = deviceServer{server}
+	}
 	return v, func() { end(); poller.Stop(); worker.Wait() }
 }
