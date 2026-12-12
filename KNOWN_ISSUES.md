@@ -1,7 +1,9 @@
 # Known issues
 
 - PROTO Get and Subscribe are available on switch and AP targets only. Controller and gateway reads require JSON or JSON_IETF.
+- Operational reads run after startup and then every 30 seconds by default. A subscription to an unloaded area can return `Unavailable`. Heartbeats can repeat the last sample through two failed reads. On the third failure gnxi-kit v1.0.0 leaves the stream open without deletes or heartbeats for that area until recovery. Clients need a freshness timeout.
 - CPU percentage, temperatures in °C and optical power in dBm follow observed Network fields, not a versioned unit contract. The fan level and current scales are unverified. The port index is Network's `port_idx`, not a verified SNMP ifIndex. LLDP neighbors use both chassis and port IDs as keys; Network 10.6.109 captures lack system names.
+- Remote syslog is site-wide. Network 10.6.109 defines a site `netflow` setting and `mirror_port_idx` on port overrides, but the captures show neither active switch flow export nor a mirror session. Switch applicability, mirror direction and safe writes across supported versions remain unverified. Only mirror mode is modeled, not source selection, remote mirroring or flow export.
 
 - gNOI OS.Install is unimplemented: devices fetch firmware by URL rather than receiving an installation stream. Activate accepts only the controller's offered upgrade.
 - The Network `upgrade` command takes a MAC, not a firmware version or adoption ID. The offer or adoption can change between Activate's final read and the command; neither check is atomic. The adoption check before Reboot has the same limit.
