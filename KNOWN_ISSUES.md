@@ -1,6 +1,7 @@
 # Known issues
 
 - PROTO Get and Subscribe are available on switch and AP targets only. Controller and gateway reads require JSON or JSON_IETF.
+- CPU percentage, temperatures in °C and optical power in dBm follow observed Network fields, not a versioned unit contract. The fan level and current scales are unverified. The port index is Network's `port_idx`, not a verified SNMP ifIndex. LLDP neighbors use both chassis and port IDs as keys; Network 10.6.109 captures lack system names.
 
 - gNOI OS.Install is unimplemented: devices fetch firmware by URL rather than receiving an installation stream. Activate accepts only the controller's offered upgrade.
 - The Network `upgrade` command takes a MAC, not a firmware version or adoption ID. The offer or adoption can change between Activate's final read and the command; neither check is atomic. The adoption check before Reboot has the same limit.
