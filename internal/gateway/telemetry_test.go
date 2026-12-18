@@ -6,7 +6,7 @@ import (
 	"time"
 
 	pb "github.com/openconfig/gnmi/proto/gnmi"
-	"github.com/uubk/gnxi-kit/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
 	"github.com/uubk/unifi-gnmi/internal/unififake"
 	"github.com/uubk/unifi-gnmi/unifiapi"
 	"google.golang.org/grpc/codes"

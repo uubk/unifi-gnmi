@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/unifi-gnmi/internal/unififake"
 	"github.com/uubk/unifi-gnmi/internal/yanggen"
 	"github.com/uubk/unifi-gnmi/state"

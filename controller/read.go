@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/unifi-gnmi/controller/targetutil"
 	"github.com/uubk/unifi-gnmi/mapping"
 	"github.com/uubk/unifi-gnmi/unifiapi"

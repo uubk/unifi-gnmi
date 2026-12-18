@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/uubk/gnxi-kit/schema"
+	"github.com/uubk/gnxi-kit/v2/schema"
 )
 
 // Render writes one module.

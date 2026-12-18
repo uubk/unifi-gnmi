@@ -7,14 +7,15 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"maps"
 	"net"
 	"strings"
 	"time"
 
-	"github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/store"
-	"github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/store"
+	"github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/unifi-gnmi/models"
 	"github.com/uubk/unifi-gnmi/unifiapi"
 )
@@ -154,9 +155,6 @@ func documentFromTree(n *tree.Node) (document, error) {
 	if err := json.Unmarshal(tree.JSON(n, false), &doc); err != nil {
 		return doc, fmt.Errorf("%s: %w", models.Gateway.Module, err)
 	}
-	if doc.Controller == nil {
-		return doc, errors.New("names no controller object")
-	}
 	return doc, nil
 }
 
@@ -174,7 +172,7 @@ func parseGateway(raw []byte, file bool) (document, error) {
 	if err != nil {
 		return document{}, err
 	}
-	if file && (doc.Controller.APIKey != nil || doc.Controller.Password != nil) {
+	if file && doc.Controller != nil && (doc.Controller.APIKey != nil || doc.Controller.Password != nil) {
 		return document{}, errors.New("controller credentials belong in -secrets as api-key.controller or password.controller, not gateway.json")
 	}
 	return doc, nil
@@ -192,6 +190,9 @@ func redacted(text string) *string { return &text }
 
 // served returns doc with only the active credential, redacted where held.
 func (doc document) served(secrets controllerSecrets) document {
+	if doc.Controller == nil {
+		return doc
+	}
 	out := doc
 	controller := *doc.Controller
 	out.Controller = &controller
@@ -206,11 +207,7 @@ func (doc document) served(secrets controllerSecrets) document {
 }
 
 func (doc document) fileJSON() ([]byte, error) {
-	out := doc
-	controller := *doc.Controller
-	out.Controller = &controller
-	controller.APIKey, controller.Password = nil, nil
-	n, err := gatewayTree(out)
+	n, err := gatewayTree(doc.served(controllerSecrets{}))
 	if err != nil {
 		return nil, err
 	}
@@ -287,6 +284,9 @@ func resolveGateway(doc document, secrets controllerSecrets) (resolvedSettings, 
 		out.Overrides[name] = opts
 	}
 	controller := doc.Controller
+	if controller == nil || secrets == (controllerSecrets{}) {
+		return out, nil
+	}
 	out.Controller = resolvedController{URL: controller.URL, Username: controller.Username, CertSHA256: controller.CertSHA256, CA: controller.CA}
 	out.Controller.Secret = secrets.key
 	if controller.Username != "" {
@@ -302,22 +302,27 @@ func resolveGateway(doc document, secrets controllerSecrets) (resolvedSettings, 
 
 func loadSettings(ctx context.Context, places access.Places) (gatewaySettings, error) {
 	var out gatewaySettings
+	var doc document
 	raw, err := places.Settings.Load(ctx, GatewayFile)
-	if err != nil {
-		return out, settingsErr(err)
-	}
-	doc, err := parseGateway(raw, true)
-	if err != nil {
+	switch {
+	case err == nil:
+		doc, err = parseGateway(raw, true)
+		if err != nil {
+			return out, settingsErr(err)
+		}
+	case !errors.Is(err, fs.ErrNotExist):
 		return out, settingsErr(err)
 	}
 	var secrets controllerSecrets
-	if doc.Controller.Username == "" {
-		secrets.key, err = store.Secret(ctx, places.Secrets, APIKeyKey)
-	} else {
-		secrets.password, err = store.Secret(ctx, places.Secrets, PasswordKey)
-	}
-	if err != nil {
-		return out, fmt.Errorf("-%s: %w", access.FlagSecrets, err)
+	if doc.Controller != nil {
+		if doc.Controller.Username == "" {
+			secrets.key, err = store.Secret(ctx, places.Secrets, APIKeyKey)
+		} else {
+			secrets.password, err = store.Secret(ctx, places.Secrets, PasswordKey)
+		}
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return out, fmt.Errorf("-%s: %w", access.FlagSecrets, err)
+		}
 	}
 	resolved, err := resolveGateway(doc, secrets)
 	if err != nil {
@@ -333,25 +338,35 @@ func mergeSettings(was gatewaySettings, wanted *tree.Node) (gatewaySettings, err
 		return out, err
 	}
 	secrets := controllerSecrets{}
-	if doc.Controller.Username == "" {
-		if doc.Controller.Password != nil {
-			return out, errors.New("password needs controller username")
-		}
-		if key := doc.Controller.APIKey; key != nil {
-			secrets.key = *key
-			if *key == Redacted {
-				secrets.key = was.secrets.key
+	if c := doc.Controller; c != nil {
+		var value *string
+		var previous string
+		if c.Username == "" {
+			if c.Password != nil {
+				return out, errors.New("password needs controller username")
 			}
-		}
-	} else {
-		if doc.Controller.APIKey != nil {
-			return out, errors.New("api-key and controller username are alternatives")
-		}
-		if password := doc.Controller.Password; password != nil {
-			secrets.password = *password
-			if *password == Redacted {
-				secrets.password = was.secrets.password
+			value, previous = c.APIKey, was.secrets.key
+		} else {
+			if c.APIKey != nil {
+				return out, errors.New("api-key and controller username are alternatives")
 			}
+			value, previous = c.Password, was.secrets.password
+		}
+		if value == nil || *value == "" {
+			return out, errors.New("provide either an API key or username and password")
+		}
+		credential := *value
+		if credential == Redacted {
+			old := was.resolved.Controller
+			if previous == "" || old.URL != c.URL || old.CertSHA256 != c.CertSHA256 || old.CA != c.CA {
+				return out, errors.New("provide an explicit credential for the controller URL and TLS trust settings")
+			}
+			credential = previous
+		}
+		if c.Username == "" {
+			secrets.key = credential
+		} else {
+			secrets.password = credential
 		}
 	}
 	resolved, err := resolveGateway(doc, secrets)

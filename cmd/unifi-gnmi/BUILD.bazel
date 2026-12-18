@@ -1,7 +1,7 @@
 load("@rules_go//go:def.bzl", "go_binary", "go_library")
 
-# gazelle:resolve go github.com/uubk/gnxi-kit/access @gnxi_kit//access
-# gazelle:resolve go github.com/uubk/gnxi-kit/metrics @gnxi_kit//metrics
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/access @gnxi_kit//access
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/metrics @gnxi_kit//metrics
 
 go_library(
     name = "unifi-gnmi_lib",

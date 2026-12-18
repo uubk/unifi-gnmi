@@ -1,6 +1,6 @@
 package models
 
-import "github.com/uubk/gnxi-kit/schema"
+import "github.com/uubk/gnxi-kit/v2/schema"
 
 func controllerConfig(sites *schema.Node) *schema.Node {
 	return container("controller", sites,

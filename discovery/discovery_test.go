@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"testing"
 
-	"github.com/uubk/gnxi-kit/target"
+	"github.com/uubk/gnxi-kit/v2/target"
 	"github.com/uubk/unifi-gnmi/controller/targettest"
 	"github.com/uubk/unifi-gnmi/discovery"
 	"github.com/uubk/unifi-gnmi/unifiapi"

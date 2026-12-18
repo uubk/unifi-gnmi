@@ -3,7 +3,7 @@ package mapping
 import (
 	"strings"
 
-	"github.com/uubk/gnxi-kit/schema"
+	"github.com/uubk/gnxi-kit/v2/schema"
 	"github.com/uubk/unifi-gnmi/models"
 	"github.com/uubk/unifi-gnmi/unifiapi"
 )

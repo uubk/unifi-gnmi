@@ -22,11 +22,11 @@ import (
 	pb "github.com/openconfig/gnmi/proto/gnmi"
 	sp "github.com/openconfig/gnoi/system"
 	ac "github.com/openconfig/gnsi/acctz"
-	"github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/gnmitest"
-	"github.com/uubk/gnxi-kit/metrics"
-	"github.com/uubk/gnxi-kit/store"
-	"github.com/uubk/gnxi-kit/testkit"
+	"github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/metrics"
+	"github.com/uubk/gnxi-kit/v2/store"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	"github.com/uubk/unifi-gnmi/internal/runfiles"
 	"github.com/uubk/unifi-gnmi/internal/unififake"
 	"github.com/uubk/unifi-gnmi/specs"
@@ -34,21 +34,11 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
-	grpcinsecure "google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
 
 func TestGateway(t *testing.T) {
-	for _, mode := range []struct {
-		name     string
-		insecure bool
-	}{{"with TLS", false}, {"without TLS", true}} {
-		t.Run(mode.name, func(t *testing.T) { testGateway(t, mode.insecure) })
-	}
-}
-
-func testGateway(t *testing.T, insecure bool) {
 	const sw, ap = "02:00:00:00:00:06", "02:00:00:00:00:0e"
 	fields := specs.Fields{"NetworkConf": {"vlan": json.RawMessage(`"[0-9]{1,4}"`)}, "Device": {"name": json.RawMessage(`".{1,128}"`)}}
 	if os.Getenv("TEST_SRCDIR") != "" {
@@ -71,21 +61,11 @@ func testGateway(t *testing.T, insecure bool) {
 	}
 	defer f.Close()
 	tlsDir, secrets, settings := t.TempDir(), t.TempDir(), t.TempDir()
-	for name, value := range map[string]string{access.CredentialsKey: "token operator admin admin-token\ntoken writer read-write write-token\ntoken observer read-only read-token targets=" + sw + "\ntoken telemetry read-only stream-token targets=02:00:00:00:00:08\n", APIKeyKey: f.Config().APIKey} {
-		if err := os.WriteFile(filepath.Join(secrets, name), []byte(value), 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	controller := fmt.Sprintf(`{"gateway":{"controller":{"url":%q,"cert-sha256":%q},"discovery-poll":"25ms","defaults":{"reread":"1h","state-poll":"20ms"}}}`, f.Config().URL, f.Config().CertSHA256)
-	if err := os.WriteFile(filepath.Join(settings, GatewayFile), []byte(controller), 0o600); err != nil {
+	tokens := "token operator admin admin-token\ntoken writer read-write write-token\ntoken observer read-only read-token targets=" + sw + "\ntoken telemetry read-only stream-token targets=02:00:00:00:00:08\n"
+	if err := os.WriteFile(filepath.Join(secrets, access.CredentialsKey), []byte(tokens), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	acc := access.Flags{Listen: "127.0.0.1:0", Secrets: secrets, Settings: settings}
-	if insecure {
-		acc.Insecure = true
-	} else {
-		acc.TLS = tlsDir
-	}
+	acc := access.Flags{Listen: "127.0.0.1:0", TLS: tlsDir, Secrets: secrets, Settings: settings}
 	cfg := Config{Access: acc}
 	var l listeners
 	if l.gnmi, err = net.Listen("tcp", "127.0.0.1:0"); err != nil {
@@ -110,23 +90,16 @@ func testGateway(t *testing.T, insecure bool) {
 			t.Error(err)
 		}
 	}()
-	var cc *grpc.ClientConn
-	if insecure {
-		cc, err = grpc.NewClient(l.gnmi.Addr().String(), grpc.WithTransportCredentials(grpcinsecure.NewCredentials()))
-	} else {
-		// The gateway generates its certificate, which the client
-		// trusts as it is kept.
-		var certPEM []byte
-		testkit.Eventually(t, "the certificate generated", func() bool {
-			certPEM, err = os.ReadFile(filepath.Join(tlsDir, store.TLSCertKey))
-			return err == nil
-		})
-		roots := x509.NewCertPool()
-		if !roots.AppendCertsFromPEM(certPEM) {
-			t.Fatalf("%s holds %q", store.TLSCertKey, certPEM)
-		}
-		cc, err = grpc.NewClient(l.gnmi.Addr().String(), grpc.WithTransportCredentials(credentials.NewTLS(&tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12})))
+	var certPEM []byte
+	testkit.Eventually(t, "the certificate generated", func() bool {
+		certPEM, err = os.ReadFile(filepath.Join(tlsDir, store.TLSCertKey))
+		return err == nil
+	})
+	roots := x509.NewCertPool()
+	if !roots.AppendCertsFromPEM(certPEM) {
+		t.Fatalf("%s holds %q", store.TLSCertKey, certPEM)
 	}
+	cc, err := grpc.NewClient(l.gnmi.Addr().String(), grpc.WithTransportCredentials(credentials.NewTLS(&tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12})))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,6 +113,51 @@ func testGateway(t *testing.T, insecure bool) {
 	}
 	caps := func(ctx context.Context) (*pb.CapabilityResponse, error) {
 		return client.Capabilities(ctx, &pb.CapabilityRequest{}, grpc.WaitForReady(true))
+	}
+	scrape := func(path string) (int, string) {
+		t.Helper()
+		resp, err := http.Get("http://" + l.metrics.Addr().String() + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return resp.StatusCode, string(body)
+	}
+	assertNoController := func() {
+		t.Helper()
+		r, err := caps(admin)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := r.GetSupportedModels()
+		if len(m) != 2 || m[0].Name != "unifi-gnmi-gateway" || m[1].Name != "unifi-gnmi-gateway-oper" {
+			t.Fatal(m)
+		}
+		for _, id := range []string{ControllerName, sw, ap} {
+			if _, err := caps(header(admin, id)); status.Code(err) != codes.NotFound {
+				t.Fatalf("target %q without controller: %v", id, err)
+			}
+		}
+		for _, path := range []string{"/gateway", "/gateway-oper"} {
+			if r, err := client.Get(admin, &pb.GetRequest{Path: []*pb.Path{gnmitest.Path(path)}}); err != nil || len(r.GetNotification()) == 0 {
+				t.Fatalf("Get %s without controller: %v, %v", path, r, err)
+			}
+		}
+		if code, body := scrape(metrics.PathReady); code != http.StatusOK || body != "ok\n" {
+			t.Errorf("gateway readiness without controller: %d %q", code, body)
+		}
+		if code, body := scrape(metrics.PathReady + "?" + metrics.QueryTarget + "=" + ControllerName); code != http.StatusNotFound {
+			t.Errorf("controller readiness without controller: %d %q", code, body)
+		}
+	}
+	assertNoController()
+	controller := fmt.Sprintf(`{"controller":{"url":%q,"cert-sha256":%q,"api-key":%q},"discovery-poll":"25ms","defaults":{"reread":"1h","state-poll":"20ms"}}`, f.Config().URL, f.Config().CertSHA256, f.Config().APIKey)
+	if _, err := client.Set(admin, &pb.SetRequest{Update: []*pb.Update{{Path: gnmitest.Path("/gateway"), Val: &pb.TypedValue{Value: &pb.TypedValue_JsonVal{JsonVal: []byte(controller)}}}}}); err != nil {
+		t.Fatal(err)
 	}
 	for id, kind := range map[string]string{"": "controller", sw: "switch", ap: "ap"} {
 		c := admin
@@ -178,18 +196,6 @@ func testGateway(t *testing.T, insecure bool) {
 	}
 	if _, err = caps(header(reader, ap)); status.Code(err) != codes.PermissionDenied {
 		t.Fatal(err)
-	}
-	scrape := func(path string) (int, string) {
-		resp, err := http.Get("http://" + l.metrics.Addr().String() + path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer resp.Body.Close()
-		body, err := io.ReadAll(resp.Body)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return resp.StatusCode, string(body)
 	}
 	for _, c := range []struct {
 		name string
@@ -352,7 +358,7 @@ func testGateway(t *testing.T, insecure bool) {
 		`unifi_gnmi_config_loaded{target="` + sw + `"} 1`,
 		`unifi_gnmi_config_last_read_timestamp_seconds{target="controller"} `,
 		`unifi_gnmi_config_read_failures_total{target="controller"} 0`,
-		`unifi_gnmi_sets_total{target="",outcome="applied"} 1`,
+		`unifi_gnmi_sets_total{target="",outcome="applied"} 2`,
 		`unifi_gnmi_sets_total{target="",outcome="unchanged"} 1`,
 		`unifi_gnmi_sets_total{target="` + sw + `",outcome="applied"} 2`,
 	} {
@@ -423,5 +429,21 @@ func testGateway(t *testing.T, insecure bool) {
 			t.Fatal(e)
 		}
 		time.Sleep(time.Millisecond)
+	}
+	if _, e := client.Set(admin, &pb.SetRequest{Delete: []*pb.Path{gnmitest.Path("/gateway/controller")}}); e != nil {
+		t.Fatal(e)
+	}
+	assertNoController()
+	if _, e := client.Get(admin, &pb.GetRequest{Path: []*pb.Path{gnmitest.Path("/gateway-oper/target[name=" + sw + "]")}}); status.Code(e) != codes.NotFound {
+		t.Fatalf("adopted switch still has status: %v", e)
+	}
+	if _, e := os.Stat(filepath.Join(secrets, APIKeyKey)); !os.IsNotExist(e) {
+		t.Fatalf("removed controller still has a stored key: %v", e)
+	}
+	if err := set(admin, "", "/gateway/discovery-poll", `"30s"`); err != nil {
+		t.Fatalf("Set gateway settings without a controller: %v", err)
+	}
+	if got := get("", "/gateway/discovery-poll", pb.GetRequest_CONFIG); got != `"30s"` {
+		t.Fatal(got)
 	}
 }

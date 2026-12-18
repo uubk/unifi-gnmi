@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/uubk/gnxi-kit/metrics"
-	"github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/metrics"
+	"github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/unifi-gnmi/state"
 	"google.golang.org/grpc/status"
 )
@@ -36,7 +36,7 @@ type statusSet struct {
 
 func newStatusSet(log *slog.Logger) *statusSet {
 	s := &statusSet{targets: map[string]targetStatus{}, log: log}
-	s.change(ControllerName, "", func(*targetStatus) {})
+	s.publishLocked()
 	return s
 }
 

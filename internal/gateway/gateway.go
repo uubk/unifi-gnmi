@@ -7,17 +7,19 @@ import (
 	"log/slog"
 	"maps"
 	"net"
+	"net/http"
 	"sync"
 	"time"
 
 	pb "github.com/openconfig/gnmi/proto/gnmi"
-	"github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/auth"
-	"github.com/uubk/gnxi-kit/gnmi"
-	kitgnoi "github.com/uubk/gnxi-kit/gnoi"
-	"github.com/uubk/gnxi-kit/gnsi"
-	"github.com/uubk/gnxi-kit/metrics"
-	"github.com/uubk/gnxi-kit/target"
+	"github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/auth"
+	"github.com/uubk/gnxi-kit/v2/gnmi"
+	kitgnoi "github.com/uubk/gnxi-kit/v2/gnoi"
+	"github.com/uubk/gnxi-kit/v2/gnsi"
+	"github.com/uubk/gnxi-kit/v2/metrics"
+	"github.com/uubk/gnxi-kit/v2/target"
+	"github.com/uubk/unifi-gnmi/models"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
@@ -77,13 +79,7 @@ func serve(parent context.Context, l listeners, c Config, log *slog.Logger) erro
 	if err != nil {
 		return err
 	}
-	// -insecure serves without TLS, so without a server certificate for
-	// gNSI Certz to rotate.
-	gnsiOpts := gnsi.Options{Settings: places.Settings, Secrets: places.Secrets, Log: log}
-	if !c.Access.Insecure {
-		gnsiOpts.TLS = &acc.TLS
-	}
-	gs, err := gnsi.New(parent, gnsiOpts)
+	gs, err := gnsi.New(parent, gnsi.Options{Settings: places.Settings, Secrets: places.Secrets, TLS: &acc.TLS, Log: log})
 	if err != nil {
 		return err
 	}
@@ -146,16 +142,14 @@ func serve(parent context.Context, l listeners, c Config, log *slog.Logger) erro
 		workers.Go(func() { acc.Credentials.Watch(ctx, time.Second) })
 	}
 	if l.metrics != nil {
-		workers.Go(func() { _ = metrics.Serve(ctx, l.metrics, metrics.Handler(reg, f.statuses.metrics), log) })
+		workers.Go(func() { _ = metrics.Serve(ctx, l.metrics, f.metricsHandler(reg), log) })
 	}
 	opts := []grpc.ServerOption{
+		grpc.Creds(credentials.NewTLS(gs.ServerTLS())),
 		grpc.ChainUnaryInterceptor(calls.Unary, gate.Unary()),
 		grpc.ChainStreamInterceptor(calls.Stream, gate.Stream()),
 		grpc.WaitForHandlers(true),
 		grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{MinTime: 30 * time.Second}),
-	}
-	if serverTLS := gs.ServerTLS(); serverTLS != nil {
-		opts = append(opts, grpc.Creds(credentials.NewTLS(serverTLS)))
 	}
 	srv := grpc.NewServer(opts...)
 	gs.Register(srv)
@@ -163,7 +157,7 @@ func serve(parent context.Context, l listeners, c Config, log *slog.Logger) erro
 		v, life, err := registry.Resolve(ctx, name)
 		return v.gnmi, life, err
 	})
-	pb.RegisterGNMIServer(srv, newGNMIService(mux, f.own, gate))
+	pb.RegisterGNMIServer(srv, &gnmiService{devices: mux, targets: registry, own: f.own, gate: gate})
 	kitgnoi.New(func(ctx context.Context, name string) (kitgnoi.Backend, context.Context, error) {
 		v, life, err := registry.Resolve(ctx, name)
 		return v.gnoi, life, err
@@ -179,4 +173,21 @@ func serve(parent context.Context, l listeners, c Config, log *slog.Logger) erro
 		return nil
 	}
 	return err
+}
+
+func (f *fleet) metricsHandler(reg *metrics.Registry) http.Handler {
+	base := metrics.Handler(reg, f.statuses.metrics)
+	controller := models.Gateway.Root.Child("controller")
+	mux := http.NewServeMux()
+	mux.Handle("/", base)
+	mux.HandleFunc("GET "+metrics.PathReady, func(w http.ResponseWriter, req *http.Request) {
+		// The gateway must be reachable to configure its first controller.
+		snap, _ := f.config.Current()
+		if !req.URL.Query().Has(metrics.QueryTarget) && snap.Tree.Child(controller) == nil {
+			_, _ = w.Write([]byte("ok\n"))
+			return
+		}
+		base.ServeHTTP(w, req)
+	})
+	return mux
 }

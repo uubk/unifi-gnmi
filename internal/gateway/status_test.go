@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/unifi-gnmi/models"
 )
 
@@ -68,6 +68,7 @@ func TestTargetStatus(t *testing.T) {
 
 func TestStatusTargets(t *testing.T) {
 	s := newStatusSet(slog.New(slog.NewTextHandler(io.Discard, nil)))
+	s.ensure(ControllerName, "")
 	s.ensure("02:00:00:00:00:06", "1.2.3")
 	if got := s.metrics(); len(got) != 2 || got[1].Ready || got[1].Name != "02:00:00:00:00:06" {
 		t.Fatalf("undiscovered target status %+v", got)

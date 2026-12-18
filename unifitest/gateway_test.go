@@ -8,33 +8,31 @@ import (
 	"time"
 
 	pb "github.com/openconfig/gnmi/proto/gnmi"
-	"github.com/uubk/gnxi-kit/gnmitest"
-	"github.com/uubk/gnxi-kit/testkit"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	"github.com/uubk/unifi-gnmi/unifitest"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
 )
 
 func TestSwitchStream(t *testing.T) {
 	for _, tc := range []struct {
-		name      string
-		plaintext bool
-	}{{"TLS and bearer", false}, {"plaintext and password", true}} {
+		name     string
+		password bool
+	}{{"bearer", false}, {"password", true}} {
 		t.Run(tc.name, func(t *testing.T) {
-			g := unifitest.Start(t, tc.plaintext)
+			g := unifitest.Start(t)
 			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 			defer cancel()
-			transport := insecure.NewCredentials()
-			if tc.plaintext {
+			roots := x509.NewCertPool()
+			if !roots.AppendCertsFromPEM(g.CertPEM) {
+				t.Fatal("invalid gateway certificate")
+			}
+			transport := credentials.NewTLS(&tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12})
+			if tc.password {
 				ctx = metadata.AppendToOutgoingContext(ctx, "username", g.Username, "password", g.Password)
 			} else {
-				roots := x509.NewCertPool()
-				if !roots.AppendCertsFromPEM(g.CertPEM) {
-					t.Fatal("invalid gateway certificate")
-				}
-				transport = credentials.NewTLS(&tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12})
 				ctx = metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer "+g.Token)
 			}
 			conn, err := grpc.NewClient(g.Address, grpc.WithTransportCredentials(transport))

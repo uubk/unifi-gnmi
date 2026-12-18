@@ -1,6 +1,6 @@
 package state
 
-import "github.com/uubk/gnxi-kit/schema"
+import "github.com/uubk/gnxi-kit/v2/schema"
 
 var radioFields = fields{{"name", "name", schema.String}, {"band", "radio", schema.String}, {"channel", "channel", schema.Decimal}, {"width-mhz", "bw", schema.Uint32}, {"transmit-power-dbm", "tx_power", schema.Int32}, {"utilisation-percent", "cu_total", schema.Uint32}}
 var broadcastFields = fields{{"bssid", "bssid", schema.String}, {"ssid", "essid", schema.String}, {"band", "radio", schema.String}, {"channel", "channel", schema.Decimal}, {"up", "up", schema.Boolean}}

@@ -1,6 +1,6 @@
 load("@rules_go//go:def.bzl", "go_library", "go_test")
 
-# gazelle:resolve go github.com/uubk/gnxi-kit/target @gnxi_kit//target
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/target @gnxi_kit//target
 
 go_library(
     name = "discovery",

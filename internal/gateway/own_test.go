@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/uubk/gnxi-kit/metrics"
+	"github.com/uubk/gnxi-kit/v2/metrics"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

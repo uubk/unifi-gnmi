@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/uubk/gnxi-kit/schema"
+	"github.com/uubk/gnxi-kit/v2/schema"
 	"github.com/uubk/unifi-gnmi/internal/yanggen"
 	"github.com/uubk/unifi-gnmi/models"
 )

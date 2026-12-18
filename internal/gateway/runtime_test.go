@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/metrics"
-	"github.com/uubk/gnxi-kit/store"
-	"github.com/uubk/gnxi-kit/target"
-	"github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/metrics"
+	"github.com/uubk/gnxi-kit/v2/store"
+	"github.com/uubk/gnxi-kit/v2/target"
+	"github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/unifi-gnmi/internal/unififake"
 	"github.com/uubk/unifi-gnmi/models"
 )

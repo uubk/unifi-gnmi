@@ -1,14 +1,31 @@
 package gateway
 
 import (
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/metrics"
+	"github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/unifi-gnmi/internal/unififake"
 	"github.com/uubk/unifi-gnmi/state"
 )
+
+func TestConfiguredGatewayWithoutLoadedTargetsIsNotReady(t *testing.T) {
+	f := &fleet{statuses: newStatusSet(slog.New(slog.NewTextHandler(io.Discard, nil)))}
+	if err := f.publish(gatewaySettings{doc: testDocument()}); err != nil {
+		t.Fatal(err)
+	}
+	r := httptest.NewRecorder()
+	f.metricsHandler(new(metrics.Registry)).ServeHTTP(r, httptest.NewRequest(http.MethodGet, metrics.PathReady, nil))
+	if r.Code != http.StatusServiceUnavailable {
+		t.Fatalf("configured gateway without loaded targets: %d %q", r.Code, r.Body.String())
+	}
+}
 
 func TestUnreadTargetStatus(t *testing.T) {
 	const sw = "02:00:00:00:00:06"

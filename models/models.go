@@ -1,7 +1,7 @@
 // Package models describes the configuration of the three UniFi targets.
 package models
 
-import "github.com/uubk/gnxi-kit/schema"
+import "github.com/uubk/gnxi-kit/v2/schema"
 
 //go:generate go run ./generate ../yang
 
