@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0](https://github.com/uubk/unifi-gnmi/compare/v1.1.0...v1.2.0) (2026-12-18)
+
+
+### Features
+
+* always serve the gateway over TLS ([008d382](https://github.com/uubk/unifi-gnmi/commit/008d38203e4126dfced12f0e1a6b25317bfc7a8f))
+* manage the controller from the gateway target ([5cce5c0](https://github.com/uubk/unifi-gnmi/commit/5cce5c0f5762df48cb772e3405d6ef5d6d12605a))
+
+
+### Bug Fixes
+
+* report the unconfigured gateway ready ([361327d](https://github.com/uubk/unifi-gnmi/commit/361327d49e3d3c9ee01fb1a5782874e587e4844c))
+
 ## [1.1.0](https://github.com/uubk/unifi-gnmi/compare/v1.0.0...v1.1.0) (2026-12-12)
 
 
