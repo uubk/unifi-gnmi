@@ -8,7 +8,7 @@ require (
 	github.com/openconfig/gnoi v0.8.0
 	github.com/openconfig/gnsi v1.9.0
 	github.com/ulikunitz/xz v0.5.18
-	github.com/uubk/gnxi-kit v1.1.0
+	github.com/uubk/gnxi-kit v1.1.1-0.20261218180926-5b67344f4e83
 	google.golang.org/grpc v1.85.0
 )
 
