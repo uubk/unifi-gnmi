@@ -136,6 +136,19 @@ func testGateway(t *testing.T, insecure bool) {
 	caps := func(ctx context.Context) (*pb.CapabilityResponse, error) {
 		return client.Capabilities(ctx, &pb.CapabilityRequest{}, grpc.WaitForReady(true))
 	}
+	scrape := func(path string) (int, string) {
+		t.Helper()
+		resp, err := http.Get("http://" + l.metrics.Addr().String() + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return resp.StatusCode, string(body)
+	}
 	assertNoController := func() {
 		t.Helper()
 		r, err := caps(admin)
@@ -155,6 +168,12 @@ func testGateway(t *testing.T, insecure bool) {
 			if r, err := client.Get(admin, &pb.GetRequest{Path: []*pb.Path{gnmitest.Path(path)}}); err != nil || len(r.GetNotification()) == 0 {
 				t.Fatalf("Get %s without controller: %v, %v", path, r, err)
 			}
+		}
+		if code, body := scrape(metrics.PathReady); code != http.StatusOK || body != "ok\n" {
+			t.Errorf("gateway readiness without controller: %d %q", code, body)
+		}
+		if code, body := scrape(metrics.PathReady + "?" + metrics.QueryTarget + "=" + ControllerName); code != http.StatusNotFound {
+			t.Errorf("controller readiness without controller: %d %q", code, body)
 		}
 	}
 	assertNoController()
@@ -199,18 +218,6 @@ func testGateway(t *testing.T, insecure bool) {
 	}
 	if _, err = caps(header(reader, ap)); status.Code(err) != codes.PermissionDenied {
 		t.Fatal(err)
-	}
-	scrape := func(path string) (int, string) {
-		resp, err := http.Get("http://" + l.metrics.Addr().String() + path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer resp.Body.Close()
-		body, err := io.ReadAll(resp.Body)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return resp.StatusCode, string(body)
 	}
 	for _, c := range []struct {
 		name string

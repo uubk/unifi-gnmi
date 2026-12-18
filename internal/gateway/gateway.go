@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"maps"
 	"net"
+	"net/http"
 	"sync"
 	"time"
 
@@ -18,6 +19,7 @@ import (
 	"github.com/uubk/gnxi-kit/gnsi"
 	"github.com/uubk/gnxi-kit/metrics"
 	"github.com/uubk/gnxi-kit/target"
+	"github.com/uubk/unifi-gnmi/models"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
@@ -146,7 +148,7 @@ func serve(parent context.Context, l listeners, c Config, log *slog.Logger) erro
 		workers.Go(func() { acc.Credentials.Watch(ctx, time.Second) })
 	}
 	if l.metrics != nil {
-		workers.Go(func() { _ = metrics.Serve(ctx, l.metrics, metrics.Handler(reg, f.statuses.metrics), log) })
+		workers.Go(func() { _ = metrics.Serve(ctx, l.metrics, f.metricsHandler(reg), log) })
 	}
 	opts := []grpc.ServerOption{
 		grpc.ChainUnaryInterceptor(calls.Unary, gate.Unary()),
@@ -179,4 +181,21 @@ func serve(parent context.Context, l listeners, c Config, log *slog.Logger) erro
 		return nil
 	}
 	return err
+}
+
+func (f *fleet) metricsHandler(reg *metrics.Registry) http.Handler {
+	base := metrics.Handler(reg, f.statuses.metrics)
+	controller := models.Gateway.Root.Child("controller")
+	mux := http.NewServeMux()
+	mux.Handle("/", base)
+	mux.HandleFunc("GET "+metrics.PathReady, func(w http.ResponseWriter, req *http.Request) {
+		// The gateway must be reachable to configure its first controller.
+		snap, _ := f.config.Current()
+		if !req.URL.Query().Has(metrics.QueryTarget) && snap.Tree.Child(controller) == nil {
+			_, _ = w.Write([]byte("ok\n"))
+			return
+		}
+		base.ServeHTTP(w, req)
+	})
+	return mux
 }
