@@ -10,6 +10,7 @@ import (
 	"github.com/uubk/gnxi-kit/auth"
 	"github.com/uubk/gnxi-kit/gnmi"
 	"github.com/uubk/gnxi-kit/metrics"
+	"github.com/uubk/gnxi-kit/target"
 	"github.com/uubk/gnxi-kit/tree"
 	"github.com/uubk/unifi-gnmi/controller/targetutil"
 	"github.com/uubk/unifi-gnmi/models"
@@ -105,12 +106,9 @@ func (d deviceServer) Subscribe(stream pb.GNMI_SubscribeServer) error {
 type gnmiService struct {
 	pb.UnimplementedGNMIServer
 	devices *gnmi.Mux[pb.GNMIServer]
+	targets *target.Registry[services]
 	own     *gnmi.Server
 	gate    *auth.Gate
-}
-
-func newGNMIService(devices *gnmi.Mux[pb.GNMIServer], own *gnmi.Server, gate *auth.Gate) *gnmiService {
-	return &gnmiService{devices: devices, own: own, gate: gate}
 }
 
 func ownRoot(prefix *pb.Path, path *pb.Path) bool {
@@ -148,13 +146,29 @@ func (s *gnmiService) selectsOwn(ctx context.Context, prefix *pb.Path, paths ...
 }
 
 func (s *gnmiService) Capabilities(ctx context.Context, req *pb.CapabilityRequest) (*pb.CapabilityResponse, error) {
-	resp, err := s.devices.Capabilities(ctx, req)
+	header, err := auth.MetadataTarget(ctx)
 	if err != nil {
 		return nil, err
 	}
-	header, err := auth.MetadataTarget(ctx)
-	if err != nil || header != "" {
-		return resp, err
+	if header != "" {
+		return s.devices.Capabilities(ctx, req)
+	}
+	controller, _, err := s.targets.Lookup(ControllerName)
+	if status.Code(err) == codes.NotFound {
+		if err := s.gate.Target(ctx, ""); err != nil {
+			return nil, err
+		}
+		return s.own.Capabilities(ctx, req)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := s.gate.Target(ctx, ControllerName); err != nil {
+		return nil, err
+	}
+	resp, err := controller.gnmi.Capabilities(ctx, req)
+	if err != nil {
+		return nil, err
 	}
 	own, err := s.own.Capabilities(ctx, req)
 	if err != nil {

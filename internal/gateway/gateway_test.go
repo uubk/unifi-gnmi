@@ -71,13 +71,8 @@ func testGateway(t *testing.T, insecure bool) {
 	}
 	defer f.Close()
 	tlsDir, secrets, settings := t.TempDir(), t.TempDir(), t.TempDir()
-	for name, value := range map[string]string{access.CredentialsKey: "token operator admin admin-token\ntoken writer read-write write-token\ntoken observer read-only read-token targets=" + sw + "\ntoken telemetry read-only stream-token targets=02:00:00:00:00:08\n", APIKeyKey: f.Config().APIKey} {
-		if err := os.WriteFile(filepath.Join(secrets, name), []byte(value), 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	controller := fmt.Sprintf(`{"gateway":{"controller":{"url":%q,"cert-sha256":%q},"discovery-poll":"25ms","defaults":{"reread":"1h","state-poll":"20ms"}}}`, f.Config().URL, f.Config().CertSHA256)
-	if err := os.WriteFile(filepath.Join(settings, GatewayFile), []byte(controller), 0o600); err != nil {
+	tokens := "token operator admin admin-token\ntoken writer read-write write-token\ntoken observer read-only read-token targets=" + sw + "\ntoken telemetry read-only stream-token targets=02:00:00:00:00:08\n"
+	if err := os.WriteFile(filepath.Join(secrets, access.CredentialsKey), []byte(tokens), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	acc := access.Flags{Listen: "127.0.0.1:0", Secrets: secrets, Settings: settings}
@@ -140,6 +135,32 @@ func testGateway(t *testing.T, insecure bool) {
 	}
 	caps := func(ctx context.Context) (*pb.CapabilityResponse, error) {
 		return client.Capabilities(ctx, &pb.CapabilityRequest{}, grpc.WaitForReady(true))
+	}
+	assertNoController := func() {
+		t.Helper()
+		r, err := caps(admin)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := r.GetSupportedModels()
+		if len(m) != 2 || m[0].Name != "unifi-gnmi-gateway" || m[1].Name != "unifi-gnmi-gateway-oper" {
+			t.Fatal(m)
+		}
+		for _, id := range []string{ControllerName, sw, ap} {
+			if _, err := caps(header(admin, id)); status.Code(err) != codes.NotFound {
+				t.Fatalf("target %q without controller: %v", id, err)
+			}
+		}
+		for _, path := range []string{"/gateway", "/gateway-oper"} {
+			if r, err := client.Get(admin, &pb.GetRequest{Path: []*pb.Path{gnmitest.Path(path)}}); err != nil || len(r.GetNotification()) == 0 {
+				t.Fatalf("Get %s without controller: %v, %v", path, r, err)
+			}
+		}
+	}
+	assertNoController()
+	controller := fmt.Sprintf(`{"controller":{"url":%q,"cert-sha256":%q,"api-key":%q},"discovery-poll":"25ms","defaults":{"reread":"1h","state-poll":"20ms"}}`, f.Config().URL, f.Config().CertSHA256, f.Config().APIKey)
+	if _, err := client.Set(admin, &pb.SetRequest{Update: []*pb.Update{{Path: gnmitest.Path("/gateway"), Val: &pb.TypedValue{Value: &pb.TypedValue_JsonVal{JsonVal: []byte(controller)}}}}}); err != nil {
+		t.Fatal(err)
 	}
 	for id, kind := range map[string]string{"": "controller", sw: "switch", ap: "ap"} {
 		c := admin
@@ -352,7 +373,7 @@ func testGateway(t *testing.T, insecure bool) {
 		`unifi_gnmi_config_loaded{target="` + sw + `"} 1`,
 		`unifi_gnmi_config_last_read_timestamp_seconds{target="controller"} `,
 		`unifi_gnmi_config_read_failures_total{target="controller"} 0`,
-		`unifi_gnmi_sets_total{target="",outcome="applied"} 1`,
+		`unifi_gnmi_sets_total{target="",outcome="applied"} 2`,
 		`unifi_gnmi_sets_total{target="",outcome="unchanged"} 1`,
 		`unifi_gnmi_sets_total{target="` + sw + `",outcome="applied"} 2`,
 	} {
@@ -423,5 +444,21 @@ func testGateway(t *testing.T, insecure bool) {
 			t.Fatal(e)
 		}
 		time.Sleep(time.Millisecond)
+	}
+	if _, e := client.Set(admin, &pb.SetRequest{Delete: []*pb.Path{gnmitest.Path("/gateway/controller")}}); e != nil {
+		t.Fatal(e)
+	}
+	assertNoController()
+	if _, e := client.Get(admin, &pb.GetRequest{Path: []*pb.Path{gnmitest.Path("/gateway-oper/target[name=" + sw + "]")}}); status.Code(e) != codes.NotFound {
+		t.Fatalf("adopted switch still has status: %v", e)
+	}
+	if _, e := os.Stat(filepath.Join(secrets, APIKeyKey)); !os.IsNotExist(e) {
+		t.Fatalf("removed controller still has a stored key: %v", e)
+	}
+	if err := set(admin, "", "/gateway/discovery-poll", `"30s"`); err != nil {
+		t.Fatalf("Set gateway settings without a controller: %v", err)
+	}
+	if got := get("", "/gateway/discovery-poll", pb.GetRequest_CONFIG); got != `"30s"` {
+		t.Fatal(got)
 	}
 }

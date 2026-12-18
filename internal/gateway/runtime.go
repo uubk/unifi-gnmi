@@ -93,23 +93,20 @@ func (f *fleet) close() {
 	}
 }
 
-// secretWrites returns the changed controller credential and the inactive
-// alternative's removal.
+// secretWrites updates only the changed controller credentials, deleting unset keys.
 func secretWrites(was, next gatewaySettings) map[string][]byte {
 	values := map[string][]byte{}
-	oldName, newName := APIKeyKey, APIKeyKey
-	oldSecret, newSecret := was.secrets.key, next.secrets.key
-	if was.resolved.Controller.Username != "" {
-		oldName, oldSecret = PasswordKey, was.secrets.password
-	}
-	if next.resolved.Controller.Username != "" {
-		newName, newSecret = PasswordKey, next.secrets.password
-	}
-	if oldName != newName {
-		values[oldName] = nil
-	}
-	if oldName != newName || oldSecret != newSecret {
-		values[newName] = []byte(newSecret)
+	for _, entry := range []struct{ name, old, new string }{
+		{APIKeyKey, was.secrets.key, next.secrets.key},
+		{PasswordKey, was.secrets.password, next.secrets.password},
+	} {
+		if entry.old != entry.new {
+			if entry.new == "" {
+				values[entry.name] = nil
+			} else {
+				values[entry.name] = []byte(entry.new)
+			}
+		}
 	}
 	return values
 }
@@ -121,8 +118,12 @@ func (f *fleet) apply(next gatewaySettings) error {
 	}
 	if r.settings.Controller != next.resolved.Controller {
 		r.stop()
-		for _, st := range f.statuses.metrics() {
-			f.statuses.reset(st.Name)
+		if next.resolved.Controller.URL == "" {
+			f.statuses.retain(nil)
+		} else {
+			for _, st := range f.statuses.metrics() {
+				f.statuses.reset(st.Name)
+			}
 		}
 		started, err := startRuntime(r.ctxParent(), f, next.resolved)
 		if err != nil {
@@ -210,13 +211,19 @@ type runtime struct {
 func (r *runtime) ctxParent() context.Context { return r.parent }
 
 func startRuntime(parent context.Context, f *fleet, settings resolvedSettings) (*runtime, error) {
+	ctx, cancel := context.WithCancel(parent)
+	r := &runtime{fleet: f, ctx: ctx, parent: parent, cancel: cancel, settings: settings}
+	if settings.Controller.URL == "" {
+		return r, nil
+	}
 	api, err := unifiapi.New(settings.Controller.apiConfig())
 	if err != nil {
+		cancel()
 		return nil, err
 	}
-	ctx, cancel := context.WithCancel(parent)
-	r := &runtime{fleet: f, ctx: ctx, parent: parent, cancel: cancel, api: api, settings: settings,
-		changes: make(chan time.Duration, 1), options: map[string]targetOptions{}}
+	r.api = api
+	r.changes = make(chan time.Duration, 1)
+	r.options = map[string]targetOptions{}
 	r.ctrl = controller.New(api, "", f.log)
 	r.startController()
 	r.discovery = discovery.New(api, f.registry, r.openDevice, f.log)
@@ -308,6 +315,9 @@ func (r *runtime) apply(next resolvedSettings) {
 	defer r.reconcile.Unlock()
 	old := r.settings
 	r.settings = next
+	if r.api == nil {
+		return
+	}
 	if old.DiscoveryPoll != next.DiscoveryPoll {
 		select {
 		case <-r.changes:
@@ -344,7 +354,9 @@ func (r *runtime) stop() {
 	if r.ctrlStop != nil {
 		r.ctrlStop()
 	}
-	r.api.Close()
+	if r.api != nil {
+		r.api.Close()
+	}
 }
 
 type configTarget interface {

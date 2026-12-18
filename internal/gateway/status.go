@@ -36,7 +36,7 @@ type statusSet struct {
 
 func newStatusSet(log *slog.Logger) *statusSet {
 	s := &statusSet{targets: map[string]targetStatus{}, log: log}
-	s.change(ControllerName, "", func(*targetStatus) {})
+	s.publishLocked()
 	return s
 }
 

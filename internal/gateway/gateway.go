@@ -163,7 +163,7 @@ func serve(parent context.Context, l listeners, c Config, log *slog.Logger) erro
 		v, life, err := registry.Resolve(ctx, name)
 		return v.gnmi, life, err
 	})
-	pb.RegisterGNMIServer(srv, newGNMIService(mux, f.own, gate))
+	pb.RegisterGNMIServer(srv, &gnmiService{devices: mux, targets: registry, own: f.own, gate: gate})
 	kitgnoi.New(func(ctx context.Context, name string) (kitgnoi.Backend, context.Context, error) {
 		v, life, err := registry.Resolve(ctx, name)
 		return v.gnoi, life, err

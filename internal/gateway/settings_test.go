@@ -43,7 +43,7 @@ func TestParseGateway(t *testing.T) {
 		{"unknown member", `{"gateway":{"controller":{"pin":"00"}}}`, "has no member pin"},
 		{"api key in file", `{"gateway":{"controller":{"api-key":"redacted"}}}`, "belong in -secrets"},
 		{"password in file", `{"gateway":{"controller":{"password":"private"}}}`, "belong in -secrets"},
-		{"no controller", `{"gateway":{}}`, "names no controller"},
+		{"no controller", `{"gateway":{}}`, ""},
 		{"bad target MAC", `{"gateway":{"controller":{},"target":[{"name":"switch"}]}}`, "MAC address"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -62,7 +62,7 @@ func TestLoadSettings(t *testing.T) {
 	}{
 		{name: "API key", secretKey: APIKeyKey, secret: "key"},
 		{name: "session", username: "operator", secretKey: PasswordKey, secret: "password"},
-		{name: "missing secret", wantErr: "no such file"},
+		{name: "missing secret"},
 		{name: "bad reread", secretKey: APIKeyKey, secret: "key", wantErr: "reread", mutate: func(d *document) { d.Defaults.Reread = stringPointer("0s") }},
 		{name: "duplicate normalized target", secretKey: APIKeyKey, secret: "key", wantErr: "named twice", mutate: func(d *document) {
 			d.Targets[0].Name = "02:00:00:00:00:aa"
@@ -109,6 +109,12 @@ func TestLoadSettings(t *testing.T) {
 			if got.resolved.DiscoveryPoll != 25*time.Millisecond || got.resolved.Defaults.Reread != time.Hour || !got.resolved.Defaults.AllowUplink && !got.resolved.Overrides["02:00:00:00:00:06"].AllowUplink {
 				t.Fatalf("resolved %+v", got.resolved)
 			}
+			if tc.secretKey == "" {
+				if got.resolved.Controller.URL != "" || got.doc.Controller == nil || got.doc.Controller.URL != doc.Controller.URL || got.doc.Controller.APIKey != nil {
+					t.Fatalf("controller without a credential was not kept as inactive settings: %+v", got)
+				}
+				return
+			}
 			if tc.username == "" && (got.secrets.key != "key" || got.doc.Controller.APIKey == nil || *got.doc.Controller.APIKey != Redacted) {
 				t.Fatalf("API key was not served redacted: %+v", got)
 			}
@@ -120,6 +126,42 @@ func TestLoadSettings(t *testing.T) {
 }
 
 func stringPointer(v string) *string { return &v }
+
+func TestRedactedCredentialRequiresSameEndpoint(t *testing.T) {
+	for _, username := range []string{"", "operator"} {
+		base := testDocument()
+		base.Controller.Username = username
+		secrets := controllerSecrets{key: "key"}
+		if username != "" {
+			secrets = controllerSecrets{password: "password"}
+		}
+		resolved, err := resolveGateway(base, secrets)
+		if err != nil {
+			t.Fatal(err)
+		}
+		was := gatewaySettings{doc: base.served(secrets), secrets: secrets, resolved: resolved}
+		for _, tc := range []struct {
+			name   string
+			change func(*controllerDocument)
+		}{
+			{"url", func(c *controllerDocument) { c.URL = "https://192.0.2.2" }},
+			{"cert-sha256", func(c *controllerDocument) { c.CertSHA256 = "1" + testPin[1:] }},
+			{"ca", func(c *controllerDocument) { c.CA = "a different CA" }},
+		} {
+			t.Run(username+"/"+tc.name, func(t *testing.T) {
+				wanted := base.served(secrets)
+				tc.change(wanted.Controller)
+				n, err := gatewayTree(wanted)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := mergeSettings(was, n); err == nil || !strings.Contains(err.Error(), "explicit credential") {
+					t.Fatalf("changed %s with a redacted credential: %v", tc.name, err)
+				}
+			})
+		}
+	}
+}
 
 func TestMergeSettings(t *testing.T) {
 	base := testDocument()
