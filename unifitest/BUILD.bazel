@@ -1,9 +1,9 @@
 load("@rules_go//go:def.bzl", "go_library", "go_test")
 
-# gazelle:resolve go github.com/uubk/gnxi-kit/access @gnxi_kit//access
-# gazelle:resolve go github.com/uubk/gnxi-kit/gnmitest @gnxi_kit//gnmitest
-# gazelle:resolve go github.com/uubk/gnxi-kit/store @gnxi_kit//store
-# gazelle:resolve go github.com/uubk/gnxi-kit/testkit @gnxi_kit//testkit
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/access @gnxi_kit//access
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/gnmitest @gnxi_kit//gnmitest
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/store @gnxi_kit//store
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/testkit @gnxi_kit//testkit
 
 go_library(
     name = "unifitest",

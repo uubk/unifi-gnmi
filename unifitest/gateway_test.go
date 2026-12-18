@@ -8,8 +8,8 @@ import (
 	"time"
 
 	pb "github.com/openconfig/gnmi/proto/gnmi"
-	"github.com/uubk/gnxi-kit/gnmitest"
-	"github.com/uubk/gnxi-kit/testkit"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	"github.com/uubk/unifi-gnmi/unifitest"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"

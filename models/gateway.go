@@ -1,6 +1,6 @@
 package models
 
-import "github.com/uubk/gnxi-kit/schema"
+import "github.com/uubk/gnxi-kit/v2/schema"
 
 // Gateway is the configuration of the gateway itself, served beside the
 // controller configuration at the empty target.

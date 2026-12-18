@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/uubk/gnxi-kit/target"
+	"github.com/uubk/gnxi-kit/v2/target"
 	"github.com/uubk/unifi-gnmi/controller/targetutil"
 	"github.com/uubk/unifi-gnmi/unifiapi"
 	"google.golang.org/grpc/codes"

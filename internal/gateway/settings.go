@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/store"
-	"github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/store"
+	"github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/unifi-gnmi/models"
 	"github.com/uubk/unifi-gnmi/unifiapi"
 )

@@ -11,7 +11,7 @@ import (
 	o "github.com/openconfig/gnoi/os"
 	s "github.com/openconfig/gnoi/system"
 	"github.com/openconfig/gnoi/types"
-	kit "github.com/uubk/gnxi-kit/gnoi"
+	kit "github.com/uubk/gnxi-kit/v2/gnoi"
 	"github.com/uubk/unifi-gnmi/controller/targetutil"
 	"github.com/uubk/unifi-gnmi/unifiapi"
 	"google.golang.org/grpc/codes"

@@ -1,6 +1,6 @@
 load("@rules_go//go:def.bzl", "go_library", "go_test")
 
-# gazelle:resolve go github.com/uubk/gnxi-kit/tree @gnxi_kit//tree
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/tree @gnxi_kit//tree
 
 go_library(
     name = "device",

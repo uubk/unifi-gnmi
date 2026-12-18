@@ -1,6 +1,6 @@
 load("@rules_go//go:def.bzl", "go_library")
 
-# gazelle:resolve go github.com/uubk/gnxi-kit/schema @gnxi_kit//schema
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/schema @gnxi_kit//schema
 
 go_library(
     name = "yanggen",

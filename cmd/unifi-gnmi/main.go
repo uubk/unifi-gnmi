@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/uubk/gnxi-kit/metrics"
+	"github.com/uubk/gnxi-kit/v2/metrics"
 	"github.com/uubk/unifi-gnmi/internal/gateway"
 )
 

@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/store"
-	"github.com/uubk/gnxi-kit/testkit"
+	"github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/store"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	"github.com/uubk/unifi-gnmi/internal/gateway"
 	"github.com/uubk/unifi-gnmi/internal/unififake"
 )
