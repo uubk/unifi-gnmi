@@ -23,11 +23,11 @@ import (
 type Gateway struct {
 	Address, Target           string
 	Token, Username, Password string
-	CertPEM                   []byte // nil for plaintext
+	CertPEM                   []byte
 }
 
-// Start serves until test cleanup. Set plaintext to disable gateway TLS.
-func Start(t testing.TB, plaintext bool) Gateway {
+// Start serves with TLS until test cleanup.
+func Start(t testing.TB) Gateway {
 	t.Helper()
 	g := Gateway{Target: "02:00:00:00:00:08", Token: "read-token", Username: "observer", Password: "read-password"}
 	write := func(dir, name, data string) {
@@ -66,10 +66,7 @@ func Start(t testing.TB, plaintext bool) Gateway {
 	}
 	t.Cleanup(f.Close)
 	c := f.Config()
-	acc := access.Flags{Listen: "127.0.0.1:0", Insecure: plaintext, Secrets: t.TempDir(), Settings: t.TempDir()}
-	if !plaintext {
-		acc.TLS = t.TempDir()
-	}
+	acc := access.Flags{Listen: "127.0.0.1:0", TLS: t.TempDir(), Secrets: t.TempDir(), Settings: t.TempDir()}
 	write(acc.Secrets, gateway.APIKeyKey, c.APIKey)
 	write(acc.Secrets, access.CredentialsKey, fmt.Sprintf("token reader read-only %s targets=%s\npassword %s read-only %s targets=%s\n", g.Token, g.Target, g.Username, g.Password, g.Target))
 	write(acc.Settings, gateway.GatewayFile, fmt.Sprintf(`{"gateway":{"controller":{"url":%q,"cert-sha256":%q},"defaults":{"state-poll":"1s"}}}`, c.URL, c.CertSHA256))
@@ -103,11 +100,9 @@ func Start(t testing.TB, plaintext bool) Gateway {
 	case <-time.After(5 * time.Second):
 		t.Fatal("gateway startup timed out")
 	}
-	if !plaintext {
-		g.CertPEM, err = os.ReadFile(filepath.Join(acc.TLS, store.TLSCertKey))
-		if err != nil {
-			t.Fatal(err)
-		}
+	g.CertPEM, err = os.ReadFile(filepath.Join(acc.TLS, store.TLSCertKey))
+	if err != nil {
+		t.Fatal(err)
 	}
 	return g
 }

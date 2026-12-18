@@ -34,21 +34,11 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
-	grpcinsecure "google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
 
 func TestGateway(t *testing.T) {
-	for _, mode := range []struct {
-		name     string
-		insecure bool
-	}{{"with TLS", false}, {"without TLS", true}} {
-		t.Run(mode.name, func(t *testing.T) { testGateway(t, mode.insecure) })
-	}
-}
-
-func testGateway(t *testing.T, insecure bool) {
 	const sw, ap = "02:00:00:00:00:06", "02:00:00:00:00:0e"
 	fields := specs.Fields{"NetworkConf": {"vlan": json.RawMessage(`"[0-9]{1,4}"`)}, "Device": {"name": json.RawMessage(`".{1,128}"`)}}
 	if os.Getenv("TEST_SRCDIR") != "" {
@@ -75,12 +65,7 @@ func testGateway(t *testing.T, insecure bool) {
 	if err := os.WriteFile(filepath.Join(secrets, access.CredentialsKey), []byte(tokens), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	acc := access.Flags{Listen: "127.0.0.1:0", Secrets: secrets, Settings: settings}
-	if insecure {
-		acc.Insecure = true
-	} else {
-		acc.TLS = tlsDir
-	}
+	acc := access.Flags{Listen: "127.0.0.1:0", TLS: tlsDir, Secrets: secrets, Settings: settings}
 	cfg := Config{Access: acc}
 	var l listeners
 	if l.gnmi, err = net.Listen("tcp", "127.0.0.1:0"); err != nil {
@@ -105,23 +90,16 @@ func testGateway(t *testing.T, insecure bool) {
 			t.Error(err)
 		}
 	}()
-	var cc *grpc.ClientConn
-	if insecure {
-		cc, err = grpc.NewClient(l.gnmi.Addr().String(), grpc.WithTransportCredentials(grpcinsecure.NewCredentials()))
-	} else {
-		// The gateway generates its certificate, which the client
-		// trusts as it is kept.
-		var certPEM []byte
-		testkit.Eventually(t, "the certificate generated", func() bool {
-			certPEM, err = os.ReadFile(filepath.Join(tlsDir, store.TLSCertKey))
-			return err == nil
-		})
-		roots := x509.NewCertPool()
-		if !roots.AppendCertsFromPEM(certPEM) {
-			t.Fatalf("%s holds %q", store.TLSCertKey, certPEM)
-		}
-		cc, err = grpc.NewClient(l.gnmi.Addr().String(), grpc.WithTransportCredentials(credentials.NewTLS(&tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12})))
+	var certPEM []byte
+	testkit.Eventually(t, "the certificate generated", func() bool {
+		certPEM, err = os.ReadFile(filepath.Join(tlsDir, store.TLSCertKey))
+		return err == nil
+	})
+	roots := x509.NewCertPool()
+	if !roots.AppendCertsFromPEM(certPEM) {
+		t.Fatalf("%s holds %q", store.TLSCertKey, certPEM)
 	}
+	cc, err := grpc.NewClient(l.gnmi.Addr().String(), grpc.WithTransportCredentials(credentials.NewTLS(&tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12})))
 	if err != nil {
 		t.Fatal(err)
 	}

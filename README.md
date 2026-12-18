@@ -5,6 +5,7 @@ its sites as one target and each adopted switch or access point as a target name
 hand-written YANG models that are mapped to the controller's internal API for each Network version.
 
 Build with `bazel build //cmd/unifi-gnmi` or `go build ./cmd/unifi-gnmi`, or use `ghcr.io/uubk/unifi-gnmi`.
-Run `unifi-gnmi -h` for its flags.
+The gateway requires `-tls`. An empty directory works: the gateway generates and stores a self-signed certificate there.
+Run `unifi-gnmi -h` for all flags.
 
 Status: pre-alpha. Not affiliated with Ubiquiti.

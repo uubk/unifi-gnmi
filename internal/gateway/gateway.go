@@ -79,13 +79,7 @@ func serve(parent context.Context, l listeners, c Config, log *slog.Logger) erro
 	if err != nil {
 		return err
 	}
-	// -insecure serves without TLS, so without a server certificate for
-	// gNSI Certz to rotate.
-	gnsiOpts := gnsi.Options{Settings: places.Settings, Secrets: places.Secrets, Log: log}
-	if !c.Access.Insecure {
-		gnsiOpts.TLS = &acc.TLS
-	}
-	gs, err := gnsi.New(parent, gnsiOpts)
+	gs, err := gnsi.New(parent, gnsi.Options{Settings: places.Settings, Secrets: places.Secrets, TLS: &acc.TLS, Log: log})
 	if err != nil {
 		return err
 	}
@@ -151,13 +145,11 @@ func serve(parent context.Context, l listeners, c Config, log *slog.Logger) erro
 		workers.Go(func() { _ = metrics.Serve(ctx, l.metrics, f.metricsHandler(reg), log) })
 	}
 	opts := []grpc.ServerOption{
+		grpc.Creds(credentials.NewTLS(gs.ServerTLS())),
 		grpc.ChainUnaryInterceptor(calls.Unary, gate.Unary()),
 		grpc.ChainStreamInterceptor(calls.Stream, gate.Stream()),
 		grpc.WaitForHandlers(true),
 		grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{MinTime: 30 * time.Second}),
-	}
-	if serverTLS := gs.ServerTLS(); serverTLS != nil {
-		opts = append(opts, grpc.Creds(credentials.NewTLS(serverTLS)))
 	}
 	srv := grpc.NewServer(opts...)
 	gs.Register(srv)

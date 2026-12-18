@@ -29,7 +29,6 @@ go_test(
         "@gnxi_kit//testkit",
         "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//credentials",
-        "@org_golang_google_grpc//credentials/insecure",
         "@org_golang_google_grpc//metadata",
     ],
 )
