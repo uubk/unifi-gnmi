@@ -18,6 +18,9 @@
 - A rename is a delete and a create, not an in-place change of name. The new object has its own ID.
 - Network 11.1 identity authentication and its user/group directories are outside the model; raw identity settings survive unrelated writes.
 - Sites and AP groups have capture-based tests, not `api/fields` definitions in the spec matrix.
+- The 10.6.109 captures contain no RADIUS profile. The fixture's built-in `Default` profile is reconstructed from the `api/fields` definition and the ID that `global_switch` references; profile write shapes, including the server port as a number, are unverified.
+- A private key entry holds only a network and a password, so `private-keys` groups keys by network and a key has no identity besides its value. Whether an SSID's own passphrase still admits clients once private keys are enabled is unverified. Private keys need WPA2 without 6 GHz; the gateway leaves that check to the controller.
+- RADIUS-provided passphrases (`wpa_psk_radius` with RADIUS MAC authentication) are outside the model.
 - Port profiles support only `auto` and `off` for PoE and `switch` for operation. The additional physical-port choices do not apply to profiles.
 - Only `vlan-only` networks can be created, changed or deleted. Networks that require a gateway stay read-only and usable in references; gateway features are out of scope.
 - A duplicate name or unresolved reference makes its site read-only. Ambiguous objects and entries with unresolved references are omitted from the configuration tree. The writer sees the edited tree, so it cannot distinguish a no-op Set on that site from no edit at all.

@@ -6,7 +6,7 @@ module unifi-ap {
   organization "unifi-gnmi";
   description "Configuration of a UniFi ap.";
 
-  revision 2026-12-03;
+  revision 2026-12-27;
   extension secret { description "A sensitive value."; }
 
   container ap {

@@ -10,7 +10,7 @@ const Organization = "unifi-gnmi"
 func All() []*schema.Schema { return []*schema.Schema{Controller, Switch, AP, Gateway} }
 
 func module(name, prefix string, root *schema.Node) *schema.Schema {
-	return (&schema.Schema{Module: "unifi-" + name, Namespace: "urn:unifi:" + name, Prefix: prefix, Organization: Organization, Revision: "2026-12-03", Description: "Configuration of a UniFi " + name + ".", Root: root}).Bind()
+	return (&schema.Schema{Module: "unifi-" + name, Namespace: "urn:unifi:" + name, Prefix: prefix, Organization: Organization, Revision: "2026-12-27", Description: "Configuration of a UniFi " + name + ".", Root: root}).Bind()
 }
 func container(name string, kids ...*schema.Node) *schema.Node {
 	return &schema.Node{Name: name, Children: kids}
@@ -35,11 +35,18 @@ func secret(n string) *schema.Node     { x := str(n); x.Secret = true; return x 
 var Controller = module("controller", "uc", controllerConfig(collection("sites", "site", str("name"), siteSettings(),
 	collection("networks", "network", str("name"), uint("vlan"), boolean("vlan-enabled"), boolean("enabled"), enum("purpose", "corporate", "guest", "remote-user-vpn", "site-vpn", "vlan-only", "vpn-client", "wan")),
 	collection("port-profiles", "port-profile", str("name"), settings(false)...),
-	collection("ssids", "ssid", str("name"), boolean("enabled"), str("network"), enum("security", "open", "wpa-personal", "wep", "wpa-enterprise", "osen"), enum("wpa-mode", "auto", "wpa1", "wpa2"), boolean("wpa3"), boolean("wpa3-transition"), secret("passphrase"), boolean("hidden"), many(enum("bands", "2.4-ghz", "5-ghz", "6-ghz")), enum("ap-group-mode", "all", "groups", "devices"), many(str("ap-groups"))),
+	collection("ssids", "ssid", str("name"), boolean("enabled"), str("network"), enum("security", "open", "wpa-personal", "wep", "wpa-enterprise", "osen"), enum("wpa-mode", "auto", "wpa1", "wpa2"), boolean("wpa3"), boolean("wpa3-transition"), secret("passphrase"), boolean("hidden"), many(enum("bands", "2.4-ghz", "5-ghz", "6-ghz")), enum("ap-group-mode", "all", "groups", "devices"), many(str("ap-groups")), boolean("private-keys-enabled"), collection("private-keys", "network", str("name"), many(secret("passphrase"))), str("radius-profile"), boolean("radius-mac-authentication"), enum("radius-mac-format", "none-lower", "hyphen-lower", "colon-lower", "none-upper", "hyphen-upper", "colon-upper")),
 	collection("ap-groups", "ap-group", str("name"), many(leaf("device-macs", schema.MACAddress))),
+	collection("radius-profiles", "radius-profile", str("name"), boolean("wired-vlans"), enum("wireless-vlans", "disabled", "optional", "required"), boolean("accounting"), radiusServers("authentication-servers"), radiusServers("accounting-servers")),
 )))
 
-var Switch = module("switch", "usw", container("switch", append(deviceLeaves(), enum("spanning-tree", "stp", "rstp", "disabled"), switchPriority(), boolean("jumbo-frames"), boolean("flow-control"), boolean("port-authentication"), str("fallback-network"), collection("ports", "port", uint("index"), append([]*schema.Node{str("name"), str("profile")}, settings(true)...)...))...))
+func radiusServers(name string) *schema.Node {
+	address := str("address")
+	address.Type.Pattern = `(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])`
+	return collection(name, "server", address, number("port", 1, 65535), secret("secret"))
+}
+
+var Switch = module("switch", "usw", container("switch", append(deviceLeaves(), enum("spanning-tree", "stp", "rstp", "disabled"), switchPriority(), boolean("jumbo-frames"), boolean("flow-control"), boolean("port-authentication"), str("fallback-network"), str("radius-profile"), collection("ports", "port", uint("index"), append([]*schema.Node{str("name"), str("profile")}, settings(true)...)...))...))
 
 func switchPriority() *schema.Node {
 	n := uint("stp-priority")

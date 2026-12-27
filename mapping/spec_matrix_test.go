@@ -44,7 +44,7 @@ func TestFieldSpecifications(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, k := range append([]kind{network, profile, ssid, sw, ap, port, radio}, slices.Sorted(maps.Keys(settings))...) {
+			for _, k := range append([]kind{network, profile, ssid, radius, sw, ap, port, radio}, slices.Sorted(maps.Keys(settings))...) {
 				obj := defs[string(k)]
 				_, isSetting := settings[k]
 				if isSetting {
@@ -75,6 +75,17 @@ func TestFieldSpecifications(t *testing.T) {
 					n := k.model().Child(x.leaf)
 					if n == nil {
 						t.Fatalf("%s: missing model leaf %s", k, x.leaf)
+					}
+					if n.Kind == schema.Container {
+						entry := []string{"ip", "port", "x_secret"}
+						if x.key == "private_preshared_keys" {
+							entry = []string{"networkconf_id", "password"}
+						}
+						var a []map[string]json.RawMessage
+						if err := json.Unmarshal(def, &a); err != nil || len(a) != 1 || !slices.Equal(slices.Sorted(maps.Keys(a[0])), entry) {
+							t.Errorf("%s.%s: expected entries with %v", k, x.key, entry)
+						}
+						continue
 					}
 					if n.Kind == schema.LeafList && x.key != "aggregate_num_ports" {
 						var a []json.RawMessage

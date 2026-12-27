@@ -28,7 +28,7 @@ func siteSettings() *schema.Node {
 		container("management", boolean("device-leds"), boolean("automatic-upgrades"), number("upgrade-hour", 0, 23), boolean("alerts"), boolean("ssh-enabled"), constrain(secret("ssh-username"), "[_A-Za-z0-9][-_.A-Za-z0-9]{0,29}"), constrain(secret("ssh-password"), ".{1,128}"), many(secret("ssh-keys"))),
 		container("time-servers", str("server-1"), str("server-2"), str("server-3"), str("server-4")),
 		container("country", constrain(str("code"), "[0-9]{1,3}")), container("locale", str("timezone")),
-		container("switching", enum("spanning-tree", "stp", "rstp", "disabled"), boolean("jumbo-frames"), boolean("flow-control"), boolean("dhcp-snooping"), boolean("port-authentication"), str("fallback-network"), boolean("automatic-edge-detection"), steps("poe-staging-delay-ms", 2000, 200), steps("link-debounce-ms", 5000, 100), many(leaf("excluded-switches", schema.MACAddress))),
+		container("switching", enum("spanning-tree", "stp", "rstp", "disabled"), boolean("jumbo-frames"), boolean("flow-control"), boolean("dhcp-snooping"), boolean("port-authentication"), str("fallback-network"), str("radius-profile"), boolean("automatic-edge-detection"), steps("poe-staging-delay-ms", 2000, 200), steps("link-debounce-ms", 5000, 100), many(leaf("excluded-switches", schema.MACAddress))),
 		container("channel-optimization", boolean("enabled"), str("schedule")),
 		container("wireless-uplink", boolean("enabled"), str("type"), secret("mesh-ssid"), secret("mesh-key")),
 		container("remote-syslog", boolean("enabled"), str("host"), number("port", 1, 65535), boolean("all-contents")))

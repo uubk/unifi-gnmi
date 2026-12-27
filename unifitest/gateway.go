@@ -56,7 +56,7 @@ func Start(t testing.TB) Gateway {
 	for _, name := range []string{"device", "device-basic"} {
 		write(dir, name+".json", `{"data":[`+switchRow+`]}`)
 	}
-	for _, name := range []string{"sta", "networkconf", "portconf", "wlanconf", "setting"} {
+	for _, name := range []string{"sta", "networkconf", "portconf", "wlanconf", "radiusprofile", "setting"} {
 		write(dir, name+".json", `{"data":[]}`)
 	}
 	write(dir, "apgroups.json", `[]`)

@@ -8,7 +8,7 @@ module unifi-controller {
   organization "unifi-gnmi";
   description "Configuration of a UniFi controller.";
 
-  revision 2026-12-03;
+  revision 2026-12-27;
   extension secret { description "A sensitive value."; }
 
   container controller {
@@ -101,6 +101,9 @@ module unifi-controller {
               type boolean;
             }
             leaf fallback-network {
+              type string;
+            }
+            leaf radius-profile {
               type string;
             }
             leaf automatic-edge-detection {
@@ -364,6 +367,39 @@ module unifi-controller {
               type string;
               ordered-by user;
             }
+            leaf private-keys-enabled {
+              type boolean;
+            }
+            container private-keys {
+              presence "Configured.";
+              list network {
+                key "name";
+                leaf name {
+                  type string;
+                }
+                leaf-list passphrase {
+                  uc:secret;
+                  type string;
+                  ordered-by user;
+                }
+              }
+            }
+            leaf radius-profile {
+              type string;
+            }
+            leaf radius-mac-authentication {
+              type boolean;
+            }
+            leaf radius-mac-format {
+              type enumeration {
+                enum "none-lower";
+                enum "hyphen-lower";
+                enum "colon-lower";
+                enum "none-upper";
+                enum "hyphen-upper";
+                enum "colon-upper";
+              }
+            }
           }
         }
         container ap-groups {
@@ -376,6 +412,60 @@ module unifi-controller {
             leaf-list device-macs {
               type yang:mac-address;
               ordered-by user;
+            }
+          }
+        }
+        container radius-profiles {
+          presence "Configured.";
+          list radius-profile {
+            key "name";
+            leaf name {
+              type string;
+            }
+            leaf wired-vlans {
+              type boolean;
+            }
+            leaf wireless-vlans {
+              type enumeration {
+                enum "disabled";
+                enum "optional";
+                enum "required";
+              }
+            }
+            leaf accounting {
+              type boolean;
+            }
+            container authentication-servers {
+              presence "Configured.";
+              list server {
+                key "address";
+                leaf address {
+                  type string { pattern "(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])"; }
+                }
+                leaf port {
+                  type uint32 { range "1..65535"; }
+                }
+                leaf secret {
+                  uc:secret;
+                  type string;
+                }
+              }
+            }
+            container accounting-servers {
+              presence "Configured.";
+              list server {
+                key "address";
+                leaf address {
+                  type string { pattern "(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])"; }
+                }
+                leaf port {
+                  type uint32 { range "1..65535"; }
+                }
+                leaf secret {
+                  uc:secret;
+                  type string;
+                }
+              }
             }
           }
         }

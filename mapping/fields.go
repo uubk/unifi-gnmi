@@ -19,10 +19,11 @@ const (
 	radio   kind = "radio_table"
 	sw      kind = "switch"
 	ap      kind = "ap"
+	radius  kind = "RadiusProfile"
 )
 
-var resources = map[string]unifiapi.Resource{"networks": unifiapi.Networks, "port-profiles": unifiapi.PortProfiles, "ssids": unifiapi.WLANs, "ap-groups": unifiapi.APGroups}
-var kinds = map[unifiapi.Resource]kind{unifiapi.Networks: network, unifiapi.PortProfiles: profile, unifiapi.WLANs: ssid, unifiapi.APGroups: group}
+var resources = map[string]unifiapi.Resource{"networks": unifiapi.Networks, "port-profiles": unifiapi.PortProfiles, "ssids": unifiapi.WLANs, "ap-groups": unifiapi.APGroups, "radius-profiles": unifiapi.RadiusProfiles}
+var kinds = map[unifiapi.Resource]kind{unifiapi.Networks: network, unifiapi.PortProfiles: profile, unifiapi.WLANs: ssid, unifiapi.APGroups: group, unifiapi.RadiusProfiles: radius}
 
 // Resource returns the Network resource for a controller collection, or "" for a non-collection.
 func Resource(collection string) unifiapi.Resource { return resources[collection] }
@@ -66,7 +67,7 @@ var name = f("name", "name")
 const ManagementNetworkKey = "mgmt_network_id"
 
 var deviceFields = []field{name, ref("management-network", ManagementNetworkKey, unifiapi.Networks), f("snmp-contact", "snmp_contact"), f("snmp-location", "snmp_location"), f("led", "led_override"), f("led-color", "led_override_color"), f("led-brightness", "led_override_color_brightness")}
-var inheritedFields = []field{f("spanning-tree", "stp_version"), f("jumbo-frames", "jumboframe_enabled"), f("flow-control", "flowctrl_enabled"), f("port-authentication", "dot1x_portctrl_enabled"), ref("fallback-network", "dot1x_fallback_networkconf_id", unifiapi.Networks)}
+var inheritedFields = []field{f("spanning-tree", "stp_version"), f("jumbo-frames", "jumboframe_enabled"), f("flow-control", "flowctrl_enabled"), f("port-authentication", "dot1x_portctrl_enabled"), ref("fallback-network", "dot1x_fallback_networkconf_id", unifiapi.Networks), ref("radius-profile", "radiusprofile_id", unifiapi.RadiusProfiles)}
 var shared = []field{
 	f("forward-mode", "forward"), f("tagged-mode", "tagged_vlan_mgmt"),
 	ref("native-network", "native_networkconf_id", unifiapi.Networks),
@@ -90,7 +91,11 @@ func fields(k kind) []field {
 		return []field{name, f("enabled", "enabled"), ref("network", "networkconf_id", unifiapi.Networks),
 			f("security", "security"), f("wpa-mode", "wpa_mode"), f("wpa3", "wpa3_support"), f("wpa3-transition", "wpa3_transition"),
 			f("passphrase", "x_passphrase"), f("hidden", "hide_ssid"), f("bands", "wlan_bands"),
-			f("ap-group-mode", "ap_group_mode"), ref("ap-groups", "ap_group_ids", unifiapi.APGroups)}
+			f("ap-group-mode", "ap_group_mode"), ref("ap-groups", "ap_group_ids", unifiapi.APGroups),
+			f("private-keys-enabled", "private_preshared_keys_enabled"), f("private-keys", "private_preshared_keys"),
+			ref("radius-profile", "radiusprofile_id", unifiapi.RadiusProfiles), f("radius-mac-authentication", "radius_mac_auth_enabled"), f("radius-mac-format", "radius_macacl_format")}
+	case radius:
+		return []field{name, f("wired-vlans", "vlan_enabled"), f("wireless-vlans", "vlan_wlan_mode"), f("accounting", "accounting_enabled"), f("authentication-servers", "auth_servers"), f("accounting-servers", "acct_servers")}
 	case group:
 		return []field{name, f("device-macs", "device_macs")}
 	case sw:

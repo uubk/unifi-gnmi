@@ -58,7 +58,7 @@ func New(captureDir string, fields specs.Fields, delay time.Duration) (*Controll
 	}
 	c := &Controller{rows: map[resource][]object{}, pending: map[string]time.Duration{}, failures: map[ref]unifiapi.Error{}, readFailures: map[ref]unifiapi.Error{}, sessions: map[string]string{}, delay: delay, rules: rules}
 	c.boot = map[string]string{}
-	for _, r := range []resource{sites, sysinfo, unifiapi.Devices, unifiapi.DeviceBasic, unifiapi.Clients, unifiapi.Networks, unifiapi.PortProfiles, unifiapi.WLANs, unifiapi.Settings, unifiapi.APGroups} {
+	for _, r := range []resource{sites, sysinfo, unifiapi.Devices, unifiapi.DeviceBasic, unifiapi.Clients, unifiapi.Networks, unifiapi.PortProfiles, unifiapi.WLANs, unifiapi.Settings, unifiapi.APGroups, unifiapi.RadiusProfiles} {
 		p := filepath.Join(captureDir, string(r)+".json")
 		data, err := os.ReadFile(p)
 		if err != nil {

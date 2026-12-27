@@ -15,11 +15,12 @@ import (
 )
 
 var documents = map[string]string{
-	"Device":      `{"port_overrides":[{"forward":"nested","op_mode":"x"}]}`,
-	"PortConf":    `{"op_mode":"test","forward":"braces } and {"}`,
-	"WlanConf":    `{"hide_ssid":"fixture","x_passphrase":"fixture"}`,
-	"NetworkConf": `{"purpose":"test","vlan":"test"}`,
-	"Setting":     `{"mgmt":{},"country":{}}`,
+	"Device":        `{"port_overrides":[{"forward":"nested","op_mode":"x"}]}`,
+	"PortConf":      `{"op_mode":"test","forward":"braces } and {"}`,
+	"WlanConf":      `{"hide_ssid":"fixture","x_passphrase":"fixture"}`,
+	"NetworkConf":   `{"purpose":"test","vlan":"test"}`,
+	"Setting":       `{"mgmt":{},"country":{}}`,
+	"RadiusProfile": `{"auth_servers":[{"ip":"fixture"}],"acct_servers":[]}`,
 }
 
 func deb(t *testing.T, entries map[string][]byte) string {

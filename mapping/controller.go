@@ -6,6 +6,7 @@ import (
 	"maps"
 	"reflect"
 	"slices"
+	"strings"
 
 	"github.com/uubk/gnxi-kit/v2/schema"
 	"github.com/uubk/gnxi-kit/v2/tree"
@@ -13,7 +14,7 @@ import (
 	"github.com/uubk/unifi-gnmi/unifiapi"
 )
 
-type Inventory struct{ Networks, Profiles, SSIDs, Groups, Settings []unifiapi.Object }
+type Inventory struct{ Networks, Profiles, SSIDs, Groups, RadiusProfiles, Settings []unifiapi.Object }
 type Site struct {
 	name         string
 	settings     []object
@@ -23,7 +24,7 @@ type Site struct {
 func NewSite(name string, i Inventory) (*Site, error) {
 	s := &Site{name: name, byID: map[unifiapi.Resource]map[string]object{}, byName: map[unifiapi.Resource]map[string]object{}}
 	s.settings = i.Settings
-	for r, objs := range map[unifiapi.Resource][]object{unifiapi.Networks: i.Networks, unifiapi.PortProfiles: i.Profiles, unifiapi.WLANs: i.SSIDs, unifiapi.APGroups: i.Groups} {
+	for r, objs := range map[unifiapi.Resource][]object{unifiapi.Networks: i.Networks, unifiapi.PortProfiles: i.Profiles, unifiapi.WLANs: i.SSIDs, unifiapi.APGroups: i.Groups, unifiapi.RadiusProfiles: i.RadiusProfiles} {
 		s.byID[r], s.byName[r] = map[string]object{}, map[string]object{}
 		for _, o := range objs {
 			id, n := o.String("_id"), o.String("name")
@@ -125,7 +126,7 @@ func (m Mapper) merge(k kind, from, to object) (object, error) {
 				if e != nil {
 					return nil, e
 				}
-			case n.Kind == schema.LeafList:
+			case n.Kind == schema.LeafList, k == radius && strings.HasSuffix(key, "_servers"), key == "private_preshared_keys":
 				out[key] = json.RawMessage(`[]`)
 			case x.ref != "" || x.leaf == "vlan" || k == profile && x.leaf == "name" || settingAllowsEmpty(k, n):
 				out[key] = json.RawMessage(`""`)
