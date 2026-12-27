@@ -6,7 +6,7 @@ module unifi-ap-oper {
   organization "unifi-gnmi";
   description "Observed state of a UniFi ap.";
 
-  revision 2026-12-03;
+  revision 2026-12-27;
   extension secret { description "A sensitive value."; }
 
   container ap-oper {
@@ -63,6 +63,12 @@ module unifi-ap-oper {
       }
       leaf address {
         type string;
+      }
+      leaf network {
+        type string;
+      }
+      leaf vlan {
+        type uint32;
       }
       leaf ssid {
         type string;

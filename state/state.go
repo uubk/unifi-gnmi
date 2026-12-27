@@ -49,7 +49,7 @@ func (a Area) Read(ctx context.Context, c *unifiapi.Client, site, mac string) (*
 
 func module(name string, kids ...*schema.Node) *schema.Schema {
 	top := name + "-oper"
-	return (&schema.Schema{Module: "unifi-" + top, Namespace: "urn:unifi:" + top, Prefix: top, Organization: models.Organization, Revision: "2026-12-03", Description: "Observed state of a UniFi " + name + ".", State: true, Root: &schema.Node{Name: top, Children: kids}}).Bind()
+	return (&schema.Schema{Module: "unifi-" + top, Namespace: "urn:unifi:" + top, Prefix: top, Organization: models.Organization, Revision: "2026-12-27", Description: "Observed state of a UniFi " + name + ".", State: true, Root: &schema.Node{Name: top, Children: kids}}).Bind()
 }
 
 // Fields pair an API member with its modeled leaf, preserving raw counter precision.
