@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.0](https://github.com/uubk/unifi-gnmi/compare/v1.2.0...v1.3.0) (2026-12-27)
+
+
+### Features
+
+* model RADIUS profiles and SSID private keys ([68a44bf](https://github.com/uubk/unifi-gnmi/commit/68a44bfae57d3dbde4cfe3a72243ab1532f15e51))
+* report each client's network and VLAN ([c69d6d4](https://github.com/uubk/unifi-gnmi/commit/c69d6d41e7e4b46d96b7160ce9fb22386ceacd80))
+* support Network 11.1.65 ([12735a6](https://github.com/uubk/unifi-gnmi/commit/12735a6ec0d018de0fe17d2d1e5c38537a287dd6))
+
 ## [1.2.0](https://github.com/uubk/unifi-gnmi/compare/v1.1.0...v1.2.0) (2026-12-18)
 
 
