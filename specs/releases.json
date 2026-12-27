@@ -143,5 +143,10 @@
     "version": "11.1.61",
     "url": "https://fw-download.ubnt.com/data/unifi-native/247d-uos-deb13-arm64-11.1.61-38169-1-ebc57fd0-ec52-5c2d-98cf-3a5b952d2f3f.deb",
     "sha256": "274a6b8cb8a0280b6d54611132db503d6ba50899e75cc01168cadaf08875056b"
+  },
+  {
+    "version": "11.1.65",
+    "url": "https://fw-download.ubnt.com/data/unifi-native/b14e-uos-deb13-arm64-11.1.65-38186-1-4aa137e1-e7c7-55c4-93fe-7571e78ef19f.deb",
+    "sha256": "5d7304bd1e7a653ea393a8b8edb275faae9da85c1623a5e107d1f652e4200d13"
   }
 ]

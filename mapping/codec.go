@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/uubk/gnxi-kit/v2/schema"
 	"github.com/uubk/gnxi-kit/v2/tree"
@@ -170,6 +171,12 @@ func (m Mapper) convert(site *Site, k kind, x field, o object, v any, write bool
 		}
 		return members, nil
 	}
+	if k == radius && strings.HasSuffix(x.key, "_servers") {
+		return radiusServers(v, write)
+	}
+	if x.key == "private_preshared_keys" {
+		return m.privateKeys(site, v, write)
+	}
 	if n.Kind != schema.LeafList {
 		return m.scalar(site, k, x, n, v, write)
 	}
@@ -253,7 +260,7 @@ func (m Mapper) write(site *Site, k kind, old object, want record) (object, erro
 			}
 			if v == nil {
 				switch x.key {
-				case "name", "snmp_location", "snmp_contact", "dot1x_fallback_networkconf_id", "maxsta":
+				case "name", "snmp_location", "snmp_contact", "dot1x_fallback_networkconf_id", "radiusprofile_id", "maxsta":
 					out[x.key] = json.RawMessage(`""`)
 					continue
 				default:
@@ -280,4 +287,132 @@ func (m Mapper) write(site *Site, k kind, old object, want record) (object, erro
 		}
 	}
 	return out, nil
+}
+
+// radiusServers translates a RADIUS profile's server array. A server has no
+// unmodelled fields, so a write replaces the whole array.
+func radiusServers(v any, write bool) (any, error) {
+	if write {
+		c, ok := v.(map[string]any)
+		if !ok {
+			return nil, errUnrepresentable
+		}
+		list, _ := c["server"].([]any)
+		out := make([]any, 0, len(list))
+		for _, e := range list {
+			s, ok := e.(map[string]any)
+			if !ok {
+				return nil, errUnrepresentable
+			}
+			wire := map[string]any{"ip": s["address"], "x_secret": s["secret"]}
+			if s["secret"] == nil {
+				wire["x_secret"] = ""
+			}
+			if p, ok := s["port"]; ok {
+				wire["port"] = p
+			}
+			out = append(out, wire)
+		}
+		return out, nil
+	}
+	list, ok := v.([]any)
+	if !ok {
+		return nil, errUnrepresentable
+	}
+	var out []any
+	for _, e := range list {
+		s, ok := e.(map[string]any)
+		if !ok {
+			return nil, errUnrepresentable
+		}
+		ip, ok := s["ip"].(string)
+		if !ok || ip == "" {
+			return nil, errUnrepresentable
+		}
+		r := map[string]any{"address": ip}
+		switch p := s["port"].(type) {
+		case json.Number:
+			r["port"] = p
+		case string:
+			if p != "" {
+				if _, err := strconv.ParseUint(p, 10, 16); err != nil {
+					return nil, errUnrepresentable
+				}
+				r["port"] = json.Number(p)
+			}
+		case nil:
+		default:
+			return nil, errUnrepresentable
+		}
+		if secret, _ := s["x_secret"].(string); secret != "" {
+			r["secret"] = secret
+		}
+		out = append(out, r)
+	}
+	if len(out) == 0 {
+		return nil, nil
+	}
+	return map[string]any{"server": out}, nil
+}
+
+// privateKeys groups an SSID's private keys by network. Network entries carry
+// only a network and a password, so a key has no identity besides its value.
+func (m Mapper) privateKeys(site *Site, v any, write bool) (any, error) {
+	network := ref("network", "networkconf_id", unifiapi.Networks)
+	if write {
+		c, ok := v.(map[string]any)
+		if !ok {
+			return nil, errUnrepresentable
+		}
+		list, _ := c["network"].([]any)
+		out := []any{}
+		for _, e := range list {
+			n, ok := e.(map[string]any)
+			if !ok {
+				return nil, errUnrepresentable
+			}
+			id, err := m.scalar(site, ssid, network, nil, n["name"], true)
+			if err != nil {
+				return nil, err
+			}
+			keys, _ := n["passphrase"].([]any)
+			for _, key := range keys {
+				out = append(out, map[string]any{"networkconf_id": id, "password": key})
+			}
+		}
+		return out, nil
+	}
+	list, ok := v.([]any)
+	if !ok {
+		return nil, errUnrepresentable
+	}
+	var order []string
+	keys := map[string][]any{}
+	for _, e := range list {
+		w, ok := e.(map[string]any)
+		if !ok {
+			return nil, errUnrepresentable
+		}
+		key, _ := w["password"].(string)
+		name, err := m.scalar(site, ssid, network, nil, w["networkconf_id"], false)
+		if err != nil {
+			return nil, err
+		}
+		if key == "" || name == nil {
+			return nil, errUnrepresentable
+		}
+		n := name.(string)
+		if keys[n] == nil {
+			order = append(order, n)
+		}
+		keys[n] = append(keys[n], key)
+	}
+	if len(order) == 0 {
+		return nil, nil
+	}
+	out := make([]any, len(order))
+	for i, n := range order {
+		out[i] = map[string]any{"name": n, "passphrase": keys[n]}
+	}
+	return map[string]any{"network": out}, nil
 }

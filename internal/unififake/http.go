@@ -105,7 +105,7 @@ func (c *Controller) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if !v2 && (p[3] != "rest" || !slices.Contains([]resource{unifiapi.Devices, unifiapi.Settings, unifiapi.Networks, unifiapi.PortProfiles, unifiapi.WLANs}, res)) {
+	if !v2 && (p[3] != "rest" || !slices.Contains([]resource{unifiapi.Devices, unifiapi.Settings, unifiapi.Networks, unifiapi.PortProfiles, unifiapi.WLANs, unifiapi.RadiusProfiles}, res)) {
 		http.NotFound(w, r)
 		return
 	}

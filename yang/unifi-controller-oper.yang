@@ -6,7 +6,7 @@ module unifi-controller-oper {
   organization "unifi-gnmi";
   description "Observed state of a UniFi controller.";
 
-  revision 2026-12-03;
+  revision 2026-12-27;
   extension secret { description "A sensitive value."; }
 
   container controller-oper {

@@ -13,14 +13,15 @@ type Object map[string]json.RawMessage
 type Resource string
 
 const (
-	Devices      Resource = "device"
-	DeviceBasic  Resource = "device-basic"
-	Clients      Resource = "sta"
-	Networks     Resource = "networkconf"
-	PortProfiles Resource = "portconf"
-	WLANs        Resource = "wlanconf"
-	Settings     Resource = "setting"
-	APGroups     Resource = "apgroups"
+	Devices        Resource = "device"
+	DeviceBasic    Resource = "device-basic"
+	Clients        Resource = "sta"
+	Networks       Resource = "networkconf"
+	PortProfiles   Resource = "portconf"
+	WLANs          Resource = "wlanconf"
+	Settings       Resource = "setting"
+	APGroups       Resource = "apgroups"
+	RadiusProfiles Resource = "radiusprofile"
 )
 const prefix = "/proxy/network"
 
@@ -54,7 +55,7 @@ func endpoint(site string, r Resource, method string) (string, error) {
 		if r == Devices && method == http.MethodPut {
 			return base + "/rest/device", nil
 		}
-	case Networks, PortProfiles, WLANs:
+	case Networks, PortProfiles, WLANs, RadiusProfiles:
 		return base + "/rest/" + string(r), nil
 	case Settings:
 		if method == http.MethodGet {

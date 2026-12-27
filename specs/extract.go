@@ -21,7 +21,7 @@ import (
 	"github.com/ulikunitz/xz"
 )
 
-var anchors = map[string][]string{"Device": {"port_overrides"}, "PortConf": {"op_mode", "forward"}, "WlanConf": {"x_passphrase", "hide_ssid"}, "NetworkConf": {"purpose", "vlan"}, "Setting": {"mgmt", "country"}}
+var anchors = map[string][]string{"Device": {"port_overrides"}, "PortConf": {"op_mode", "forward"}, "WlanConf": {"x_passphrase", "hide_ssid"}, "NetworkConf": {"purpose", "vlan"}, "Setting": {"mgmt", "country"}, "RadiusProfile": {"auth_servers", "acct_servers"}}
 
 type documents map[string]json.RawMessage
 

@@ -86,7 +86,7 @@ func rank(op operation) int {
 func (i *inventory) references(site string, entries map[key]*tree.Node) error {
 	cat := catalog{}
 	for k := range entries {
-		if k.site == site && (k.r == unifiapi.Networks || k.r == unifiapi.APGroups) {
+		if k.site == site && (k.r == unifiapi.Networks || k.r == unifiapi.APGroups || k.r == unifiapi.RadiusProfiles) {
 			name, _ := json.Marshal(k.name)
 			cat[k.r] = append(cat[k.r], object{"name": name, "_id": name})
 		}
@@ -144,6 +144,9 @@ func (i *inventory) plan(want *tree.Node) ([]operation, error) {
 				op.before = o
 				break
 			}
+		}
+		if op.want == nil && op.before != nil && string(op.before["attr_no_delete"]) == "true" {
+			return nil, status.Errorf(codes.FailedPrecondition, "built-in %s %q cannot be deleted", k.r, k.name)
 		}
 		if k.r == unifiapi.Settings {
 			if op.before == nil {

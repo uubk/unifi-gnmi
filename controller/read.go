@@ -80,12 +80,12 @@ func (c *Target) mapper(ctx context.Context) (mapping.Mapper, error) {
 type resource = unifiapi.Resource
 type object = unifiapi.Object
 
-var resources = []resource{unifiapi.Networks, unifiapi.PortProfiles, unifiapi.APGroups, unifiapi.WLANs}
+var resources = []resource{unifiapi.Networks, unifiapi.PortProfiles, unifiapi.APGroups, unifiapi.RadiusProfiles, unifiapi.WLANs}
 
 type catalog map[resource][]object
 
 func (cat catalog) index(name string) (*mapping.Site, error) {
-	return mapping.NewSite(name, mapping.Inventory{Networks: cat[unifiapi.Networks], Groups: cat[unifiapi.APGroups], Profiles: cat[unifiapi.PortProfiles], SSIDs: cat[unifiapi.WLANs], Settings: cat[unifiapi.Settings]})
+	return mapping.NewSite(name, mapping.Inventory{Networks: cat[unifiapi.Networks], Groups: cat[unifiapi.APGroups], Profiles: cat[unifiapi.PortProfiles], SSIDs: cat[unifiapi.WLANs], RadiusProfiles: cat[unifiapi.RadiusProfiles], Settings: cat[unifiapi.Settings]})
 }
 
 type site struct {

@@ -55,13 +55,13 @@ func TestRefresh(t *testing.T) {
 	if err := c.Refresh(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if !c.Version().Newer || c.Version().Mapping != "11.1.61" {
+	if !c.Version().Newer || c.Version().Mapping != "11.1.65" {
 		t.Fatal(c.Version())
 	}
 }
 
 func TestOrderedChanges(t *testing.T) {
-	const changes = `{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"New WLAN","network":"New LAN","ap-groups":["New group"]}]},"port-profiles":{"port-profile":[{"name":"New profile","native-network":"New LAN"}]},"ap-groups":{"ap-group":[{"name":"New group"}]},"networks":{"network":[{"name":"New LAN","purpose":"vlan-only","vlan":505}]}}]}}}`
+	const changes = `{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"New WLAN","network":"New LAN","ap-groups":["New group"],"radius-profile":"New RADIUS","radius-mac-authentication":true}]},"radius-profiles":{"radius-profile":[{"name":"New RADIUS","authentication-servers":{"server":[{"address":"192.0.2.30","port":1812,"secret":"s"}]}}]},"port-profiles":{"port-profile":[{"name":"New profile","native-network":"New LAN"}]},"ap-groups":{"ap-group":[{"name":"New group"}]},"networks":{"network":[{"name":"New LAN","purpose":"vlan-only","vlan":505}]}}]}}}`
 	for _, failure := range []bool{false, true} {
 		f, api, c := targettest.Setup(t)
 		if failure {
@@ -75,7 +75,7 @@ func TestOrderedChanges(t *testing.T) {
 		} else if err != nil {
 			t.Fatal(err)
 		}
-		for _, r := range []unifiapi.Resource{unifiapi.WLANs, unifiapi.PortProfiles, unifiapi.Networks, unifiapi.APGroups} {
+		for _, r := range []unifiapi.Resource{unifiapi.WLANs, unifiapi.PortProfiles, unifiapi.Networks, unifiapi.APGroups, unifiapi.RadiusProfiles} {
 			rows, e := api.List(t.Context(), targettest.Site, r)
 			if e != nil {
 				t.Fatal(e)
@@ -235,5 +235,104 @@ func TestDeletePortReferences(t *testing.T) {
 		if status.Code(err) != codes.FailedPrecondition || !strings.Contains(err.Error(), tc.name) {
 			t.Errorf("%s: %v", tc.name, err)
 		}
+	}
+}
+
+func TestRadiusProfile(t *testing.T) {
+	_, api, c := targettest.Setup(t)
+	ctx := t.Context()
+	servers := func() (string, string) {
+		rows, err := api.List(ctx, targettest.Site, unifiapi.RadiusProfiles)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, o := range rows {
+			if o.String("name") == "NAC" {
+				return string(o["auth_servers"]), string(o["acct_servers"])
+			}
+		}
+		t.Fatal("profile missing")
+		return "", ""
+	}
+	profile := func(auth string) func(*tree.Node) (*tree.Node, error) {
+		return targettest.Update(`{"controller":{"sites":{"site":[{"name":"name-2","settings":{"switching":{"port-authentication":true,"radius-profile":"NAC"}},"radius-profiles":{"radius-profile":[{"name":"NAC","wired-vlans":true,"accounting":true,` + auth + `"accounting-servers":{"server":[{"address":"192.0.2.31","port":1813,"secret":"acct"}]}}]}}]}}}`)
+	}
+	if _, err := c.Change(ctx, profile(`"authentication-servers":{"server":[{"address":"192.0.2.30","port":1812,"secret":"one"},{"address":"192.0.2.40","port":11812,"secret":"two"}]},`)); err != nil {
+		t.Fatal(err)
+	}
+	auth, acct := servers()
+	if auth != `[{"ip":"192.0.2.30","port":1812,"x_secret":"one"},{"ip":"192.0.2.40","port":11812,"x_secret":"two"}]` || acct != `[{"ip":"192.0.2.31","port":1813,"x_secret":"acct"}]` {
+		t.Fatal(auth, acct)
+	}
+	if _, err := c.Change(ctx, func(n *tree.Node) (*tree.Node, error) {
+		p, e := tree.Resolve(n.Schema(), []tree.Elem{{Name: "controller"}, {Name: "sites"}, {Name: "site", Keys: map[string]string{"name": targettest.Site}}, {Name: "radius-profiles"}, {Name: "radius-profile", Keys: map[string]string{"name": "NAC"}}, {Name: "authentication-servers"}})
+		if e != nil {
+			return nil, e
+		}
+		return tree.Delete(n, p)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if auth, _ := servers(); auth != `[]` {
+		t.Fatal(auth)
+	}
+	_, err := c.Change(ctx, func(n *tree.Node) (*tree.Node, error) {
+		p, e := tree.Resolve(n.Schema(), []tree.Elem{{Name: "controller"}, {Name: "sites"}, {Name: "site", Keys: map[string]string{"name": targettest.Site}}, {Name: "radius-profiles"}, {Name: "radius-profile", Keys: map[string]string{"name": "Default"}}})
+		if e != nil {
+			return nil, e
+		}
+		return tree.Delete(n, p)
+	})
+	if status.Code(err) != codes.FailedPrecondition || !strings.Contains(err.Error(), "built-in") {
+		t.Fatal(err)
+	}
+}
+
+func TestPrivateKeys(t *testing.T) {
+	_, api, c := targettest.Setup(t)
+	ctx := t.Context()
+	wire := func() string {
+		rows, err := api.List(ctx, targettest.Site, unifiapi.WLANs)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, o := range rows {
+			if o.String("name") == "name-46" {
+				return string(o["private_preshared_keys_enabled"]) + " " + string(o["private_preshared_keys"])
+			}
+		}
+		t.Fatal("SSID missing")
+		return ""
+	}
+	set := func(keys string) {
+		t.Helper()
+		_, err := c.Change(ctx, func(n *tree.Node) (*tree.Node, error) {
+			p, e := tree.Resolve(n.Schema(), []tree.Elem{{Name: "controller"}, {Name: "sites"}, {Name: "site", Keys: map[string]string{"name": targettest.Site}}, {Name: "ssids"}, {Name: "ssid", Keys: map[string]string{"name": "name-46"}}, {Name: "private-keys"}})
+			if e != nil {
+				return nil, e
+			}
+			if n, e = tree.Delete(n, p); e != nil {
+				return nil, e
+			}
+			if keys == "" {
+				return n, nil
+			}
+			return targettest.Update(`{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"name-46","private-keys-enabled":true,"private-keys":{"network":[` + keys + `]}}]}}]}}}`)(n)
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	set(`{"name":"name-39","passphrase":["sonos-key-3"]},{"name":"name-35","passphrase":["shared-key-1","fan-key-2"]}`)
+	if got := wire(); got != `true [{"networkconf_id":"66f7e74c34646939166ca096","password":"sonos-key-3"},{"networkconf_id":"5fc17cf13464695abc6d554f","password":"shared-key-1"},{"networkconf_id":"5fc17cf13464695abc6d554f","password":"fan-key-2"}]` {
+		t.Fatal(got)
+	}
+	set(`{"name":"name-35","passphrase":["fan-key-2"]}`)
+	if got := wire(); got != `true [{"networkconf_id":"5fc17cf13464695abc6d554f","password":"fan-key-2"}]` {
+		t.Fatal(got)
+	}
+	set("")
+	if got := wire(); got != `true []` {
+		t.Fatal(got)
 	}
 }

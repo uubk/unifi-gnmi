@@ -199,7 +199,7 @@ func TestVersionFloor(t *testing.T) {
 	for _, tc := range []struct {
 		in, out string
 		newer   bool
-	}{{"8.9.99", "", false}, {"bad", "", false}, {"9.0.1", "9.0.0", false}, {"10.1.88", "10.1.85", false}, {"10.8.1", "10.6.109", false}, {"11.1.61", "11.1.61", false}, {"11.1.62", "11.1.61", true}} {
+	}{{"8.9.99", "", false}, {"bad", "", false}, {"9.0.1", "9.0.0", false}, {"10.1.88", "10.1.85", false}, {"10.8.1", "10.6.109", false}, {"11.1.61", "11.1.61", false}, {"11.1.62", "11.1.61", false}, {"11.1.65", "11.1.65", false}, {"11.1.66", "11.1.65", true}} {
 		t.Run(tc.in, func(t *testing.T) {
 			m, err := Select(tc.in)
 			if tc.out == "" {

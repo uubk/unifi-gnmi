@@ -29,7 +29,7 @@ var sfpFields = fields{
 	{"sfp-rx-fault", "sfp_rxfault", schema.Boolean}, {"sfp-tx-fault", "sfp_txfault", schema.Boolean},
 }
 var peerFields = fields{{"chassis-id", "chassis_id", schema.String}, {"port-id", "port_id", schema.String}, {"system-name", "system_name", schema.String}, {"port-description", "port_descr", schema.String}}
-var clientFields = fields{{"mac", "mac", schema.String}, {"name", "name", schema.String}, {"hostname", "hostname", schema.String}, {"address", "ip", schema.String}}
+var clientFields = fields{{"mac", "mac", schema.String}, {"name", "name", schema.String}, {"hostname", "hostname", schema.String}, {"address", "ip", schema.String}, {"network", "network", schema.String}, {"vlan", "vlan", schema.Uint32}}
 var Switch = Area{module("switch",
 	&schema.Node{Name: "system", Children: []*schema.Node{
 		leaf("memory-total-bytes", schema.Uint64), leaf("memory-free-bytes", schema.Uint64), leaf("uptime-seconds", schema.Uint64),

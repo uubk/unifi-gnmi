@@ -15,7 +15,7 @@ type fieldRules map[string]rule
 
 func compile(fields specs.Fields) (map[resource]fieldRules, error) {
 	out := map[resource]fieldRules{}
-	for r, name := range map[resource]string{unifiapi.Devices: "Device", unifiapi.PortProfiles: "PortConf", unifiapi.Networks: "NetworkConf", unifiapi.WLANs: "WlanConf", unifiapi.Settings: "Setting"} {
+	for r, name := range map[resource]string{unifiapi.Devices: "Device", unifiapi.PortProfiles: "PortConf", unifiapi.Networks: "NetworkConf", unifiapi.WLANs: "WlanConf", unifiapi.Settings: "Setting", unifiapi.RadiusProfiles: "RadiusProfile"} {
 		rules, err := objectRules(fields[name])
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)

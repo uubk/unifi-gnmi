@@ -6,7 +6,7 @@ module unifi-switch {
   organization "unifi-gnmi";
   description "Configuration of a UniFi switch.";
 
-  revision 2026-12-03;
+  revision 2026-12-27;
   extension secret { description "A sensitive value."; }
 
   container switch {
@@ -55,6 +55,9 @@ module unifi-switch {
       type boolean;
     }
     leaf fallback-network {
+      type string;
+    }
+    leaf radius-profile {
       type string;
     }
     container ports {
