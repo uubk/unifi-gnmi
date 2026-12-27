@@ -55,7 +55,7 @@ func TestRefresh(t *testing.T) {
 	if err := c.Refresh(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if !c.Version().Newer || c.Version().Mapping != "11.1.61" {
+	if !c.Version().Newer || c.Version().Mapping != "11.1.65" {
 		t.Fatal(c.Version())
 	}
 }

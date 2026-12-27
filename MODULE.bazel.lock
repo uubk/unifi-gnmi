@@ -220,7 +220,7 @@
         "usagesDigest": "5wziwYiSpFK/tR+OoOevlb/52uxYIlM6zkU5b7qi1js=",
         "recordedInputs": [
           "REPO_MAPPING:,bazel_tools bazel_tools",
-          "FILE:@@//specs/releases.json 08e91e0480b2470fb890afa6577eafb7a70bce458d98e72d4a60f1803fe0b1dd"
+          "FILE:@@//specs/releases.json fc24a63dfdecf3fb7f5b033851d87e285e1fa8da27409b81c0087eefc8d04ffa"
         ],
         "generatedRepoSpecs": {
           "unifi_deb_v9_0_108": {
@@ -484,6 +484,15 @@
               "sha256": "274a6b8cb8a0280b6d54611132db503d6ba50899e75cc01168cadaf08875056b"
             }
           },
+          "unifi_deb_v11_1_65": {
+            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_file",
+            "attributes": {
+              "urls": [
+                "https://fw-download.ubnt.com/data/unifi-native/b14e-uos-deb13-arm64-11.1.65-38186-1-4aa137e1-e7c7-55c4-93fe-7571e78ef19f.deb"
+              ],
+              "sha256": "5d7304bd1e7a653ea393a8b8edb275faae9da85c1623a5e107d1f652e4200d13"
+            }
+          },
           "unifi_specs": {
             "repoRuleId": "@@//specs:extension.bzl%_catalog",
             "attributes": {
@@ -516,7 +525,8 @@
                 "v11_0_99",
                 "v11_0_103",
                 "v11_0_104",
-                "v11_1_61"
+                "v11_1_61",
+                "v11_1_65"
               ]
             }
           }
