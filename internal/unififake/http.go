@@ -218,4 +218,8 @@ func (c *Controller) write(w http.ResponseWriter, r *http.Request, res resource,
 		return
 	}
 	reply(w, v2, []object{o}, r.Method)
+	if patch, ok := c.rewrites[key]; ok {
+		delete(c.rewrites, key)
+		merge(o, patch)
+	}
 }

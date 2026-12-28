@@ -289,7 +289,7 @@ func TestRadiusProfile(t *testing.T) {
 }
 
 func TestPrivateKeys(t *testing.T) {
-	_, api, c := targettest.Setup(t)
+	f, api, c := targettest.Setup(t)
 	ctx := t.Context()
 	wire := func() string {
 		rows, err := api.List(ctx, targettest.Site, unifiapi.WLANs)
@@ -334,5 +334,20 @@ func TestPrivateKeys(t *testing.T) {
 	set("")
 	if got := wire(); got != `true []` {
 		t.Fatal(got)
+	}
+	// A controller that stores another key than it was sent fails the readback; the error names the path, never a key.
+	rows, err := api.List(ctx, targettest.Site, unifiapi.WLANs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, o := range rows {
+		if o.String("name") == "name-46" {
+			f.RewriteAfterReply(unifiapi.WLANs, o.String("_id"), unifiapi.Object{"private_preshared_keys": []byte(`[{"networkconf_id":"5fc17cf13464695abc6d554f","password":"stored-key-5"}]`)})
+		}
+	}
+	_, err = c.Change(ctx, targettest.Update(`{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"name-46","private-keys":{"network":[{"name":"name-35","passphrase":["sent-key-4"]}]}}]}}]}}}`))
+	want := `controller readback differs from wanted configuration at /controller/sites/site[name=name-2]/ssids/ssid[name=name-46]/private-keys/network[name=name-35]/passphrase; rollback incomplete: wlanconf "name-46": rpc error: code = Aborted desc = wlanconf "name-46" changed meanwhile (fields private_preshared_keys)`
+	if status.Code(err) != codes.Aborted || !strings.HasSuffix(err.Error(), want) || strings.Contains(err.Error(), "-key-") {
+		t.Fatal(err)
 	}
 }

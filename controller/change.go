@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/uubk/gnxi-kit/v2/tree"
@@ -38,9 +40,38 @@ func (c *Target) check(ctx context.Context, k key, expected object) error {
 		return err
 	}
 	if !targetutil.EqualObject(expected, found) {
-		return status.Errorf(codes.Aborted, "%s %q changed meanwhile", k.r, k.name)
+		return status.Errorf(codes.Aborted, "%s %q changed meanwhile (fields %s)", k.r, k.name, strings.Join(changedFields(expected, found), ", "))
 	}
 	return nil
+}
+
+// changedFields names the fields whose values differ, never the values, since some are secrets.
+func changedFields(a, b object) []string {
+	var out []string
+	for k := range a {
+		if _, ok := b[k]; !ok || !targetutil.EqualJSON(a[k], b[k]) {
+			out = append(out, k)
+		}
+	}
+	for k := range b {
+		if _, ok := a[k]; !ok {
+			out = append(out, k)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// pathString writes a path in gNMI form with its list keys, which never hold secrets.
+func pathString(p tree.Path) string {
+	var b strings.Builder
+	for _, e := range p.Elems() {
+		b.WriteString("/" + e.Name)
+		for _, k := range slices.Sorted(maps.Keys(e.Keys)) {
+			fmt.Fprintf(&b, "[%s=%s]", k, e.Keys[k])
+		}
+	}
+	return b.String()
 }
 func (c *Target) write(ctx context.Context, k key, old, body object) (object, error) {
 	var out object
@@ -228,13 +259,17 @@ func (c *Target) Change(ctx context.Context, edit func(*tree.Node) (*tree.Node, 
 		}
 	}
 	updates, deletes := tree.Leaves(want, after.root, tree.Top(want.Schema()))
+	var differ []string
 	for _, u := range updates {
 		if _, present := tree.Lookup(want, u.Path); present || len(u.Path.Schema().Defaults) == 0 || !slices.Equal(u.Node.Values(), u.Path.Schema().Defaults) {
-			return fail(status.Error(codes.Aborted, "controller readback differs from wanted configuration"))
+			differ = append(differ, pathString(u.Path))
 		}
 	}
-	if len(deletes) > 0 {
-		return fail(status.Error(codes.Aborted, "controller readback differs from wanted configuration"))
+	for _, p := range deletes {
+		differ = append(differ, pathString(p)+" (missing)")
+	}
+	if len(differ) > 0 {
+		return fail(status.Errorf(codes.Aborted, "controller readback differs from wanted configuration at %s", strings.Join(differ, ", ")))
 	}
 	return targetutil.Publish(&c.Published, after.root), nil
 }
