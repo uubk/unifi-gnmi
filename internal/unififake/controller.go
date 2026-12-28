@@ -44,6 +44,7 @@ type Controller struct {
 	failures     map[ref]unifiapi.Error
 	readFailures map[ref]unifiapi.Error
 	lostReply    *ref
+	rewrites     map[ref]object
 	sessions     map[string]string
 	rules        map[resource]fieldRules
 }
@@ -56,7 +57,7 @@ func New(captureDir string, fields specs.Fields, delay time.Duration) (*Controll
 	if err != nil {
 		return nil, err
 	}
-	c := &Controller{rows: map[resource][]object{}, pending: map[string]time.Duration{}, failures: map[ref]unifiapi.Error{}, readFailures: map[ref]unifiapi.Error{}, sessions: map[string]string{}, delay: delay, rules: rules}
+	c := &Controller{rows: map[resource][]object{}, pending: map[string]time.Duration{}, failures: map[ref]unifiapi.Error{}, rewrites: map[ref]object{}, readFailures: map[ref]unifiapi.Error{}, sessions: map[string]string{}, delay: delay, rules: rules}
 	c.boot = map[string]string{}
 	for _, r := range []resource{sites, sysinfo, unifiapi.Devices, unifiapi.DeviceBasic, unifiapi.Clients, unifiapi.Networks, unifiapi.PortProfiles, unifiapi.WLANs, unifiapi.Settings, unifiapi.APGroups, unifiapi.RadiusProfiles} {
 		p := filepath.Join(captureDir, string(r)+".json")
@@ -161,6 +162,14 @@ func (c *Controller) LoseReply(r resource, id string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.lostReply = &ref{r, id}
+}
+
+// RewriteAfterReply changes the object after the next write to it has replied,
+// as the controller does when it normalises a stored object.
+func (c *Controller) RewriteAfterReply(r resource, id string, patch unifiapi.Object) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.rewrites[ref{r, id}] = patch
 }
 func (c *Controller) Change(r resource, id string, patch unifiapi.Object) error {
 	c.mu.Lock()
