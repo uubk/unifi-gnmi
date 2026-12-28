@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0](https://github.com/uubk/unifi-gnmi/compare/v1.3.3...v1.4.0) (2026-12-28)
+
+
+### Features
+
+* order RADIUS servers by the user ([cb4399c](https://github.com/uubk/unifi-gnmi/commit/cb4399c9fa792967a632fae56803b6627bbe2276))
+* order RADIUS servers by the user ([1d82d39](https://github.com/uubk/unifi-gnmi/commit/1d82d398d3e98ffa0ed290a881a226600938b603))
+
 ## [1.3.3](https://github.com/uubk/unifi-gnmi/compare/v1.3.2...v1.3.3) (2026-12-28)
 
 
