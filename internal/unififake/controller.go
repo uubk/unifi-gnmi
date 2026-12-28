@@ -21,11 +21,12 @@ type object = unifiapi.Object
 type resource = unifiapi.Resource
 
 const (
-	sites        resource = "sites"
-	sysinfo      resource = "sysinfo"
-	fakeKey               = "loopback-key"
-	fakeUser              = "loopback-user"
-	fakePassword          = "loopback-password"
+	sites           resource = "sites"
+	sysinfo         resource = "sysinfo"
+	fakeKey                  = "loopback-key"
+	fakeUser                 = "loopback-user"
+	fakePassword             = "loopback-password"
+	fakePlaceholder          = "placeholder-passphrase"
 )
 
 type ref struct {

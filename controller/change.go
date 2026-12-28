@@ -39,27 +39,35 @@ func (c *Target) check(ctx context.Context, k key, expected object) error {
 	if err != nil {
 		return err
 	}
-	if !targetutil.EqualObject(expected, found) {
-		return status.Errorf(codes.Aborted, "%s %q changed meanwhile (fields %s)", k.r, k.name, strings.Join(changedFields(expected, found), ", "))
+	if (expected == nil) != (found == nil) {
+		return status.Errorf(codes.Aborted, "%s %q changed meanwhile", k.r, k.name)
+	}
+	if changed := changedFields(k.r, expected, found); len(changed) > 0 {
+		return status.Errorf(codes.Aborted, "%s %q changed meanwhile (fields %s)", k.r, k.name, strings.Join(changed, ", "))
 	}
 	return nil
 }
 
 // changedFields names the fields whose values differ, never the values, since some are secrets.
-func changedFields(a, b object) []string {
+// Fields the controller maintains itself are no change.
+func changedFields(r unifiapi.Resource, a, b object) []string {
 	var out []string
 	for k := range a {
-		if _, ok := b[k]; !ok || !targetutil.EqualJSON(a[k], b[k]) {
+		if _, ok := b[k]; (!ok || !targetutil.EqualJSON(a[k], b[k])) && !mapping.Maintained(r, k) {
 			out = append(out, k)
 		}
 	}
 	for k := range b {
-		if _, ok := a[k]; !ok {
+		if _, ok := a[k]; !ok && !mapping.Maintained(r, k) {
 			out = append(out, k)
 		}
 	}
 	slices.Sort(out)
 	return out
+}
+
+func sameObject(r unifiapi.Resource, a, b object) bool {
+	return (a == nil) == (b == nil) && len(changedFields(r, a, b)) == 0
 }
 
 // pathString writes a path in gNMI form with its list keys, which never hold secrets.
@@ -84,7 +92,7 @@ func (c *Target) write(ctx context.Context, k key, old, body object) (object, er
 	default:
 		patch := object{}
 		for field, value := range body {
-			if !targetutil.EqualJSON(old[field], value) {
+			if !targetutil.EqualJSON(old[field], value) && !mapping.Maintained(k.r, field) {
 				patch[field] = value
 			}
 		}
@@ -120,7 +128,7 @@ func (c *Target) rollback(ctx context.Context, m mapping.Mapper, done []complete
 			if err != nil {
 				return err
 			}
-			if body != nil && !targetutil.EqualObject(restored, body) {
+			if body != nil && !sameObject(op.r, restored, body) {
 				return fmt.Errorf("restored object differs from original (including ID)")
 			}
 			return c.check(ctx, op.key, body)
@@ -214,8 +222,8 @@ func (c *Target) Change(ctx context.Context, edit func(*tree.Node) (*tree.Node, 
 				switch {
 				case e != nil:
 					uncertain = fmt.Errorf("checking %s %q: %w", op.r, op.name, e)
-				case targetutil.EqualObject(found, op.before):
-				case op.before != nil && targetutil.EqualObject(found, body):
+				case sameObject(op.r, found, op.before):
+				case op.before != nil && sameObject(op.r, found, body):
 					done = append(done, completed{op, found})
 				default:
 					uncertain = fmt.Errorf("cannot identify the result of writing %s %q", op.r, op.name)

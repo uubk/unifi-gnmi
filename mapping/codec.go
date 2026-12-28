@@ -201,12 +201,17 @@ func (m Mapper) convert(site *Site, k kind, x field, o object, v any, write bool
 	return out, nil
 }
 
+// An SSID with private keys enabled keeps a placeholder in x_passphrase and admits only its
+// private keys (Network 11.1.65), so its own passphrase is neither read nor written.
 func (m Mapper) read(site *Site, k kind, o object) (record, []string, error) {
 	out := record{}
 	var warnings []string
 	for _, x := range fields(k) {
 		raw := o[x.key]
 		if !m.active(x) || k == sw && m.inheritsSwitch && slices.Contains(inheritedFields, x) || len(raw) == 0 || string(raw) == "null" || string(raw) == `""` {
+			continue
+		}
+		if k == ssid && x.leaf == "passphrase" && string(o["private_preshared_keys_enabled"]) == "true" {
 			continue
 		}
 		dec := json.NewDecoder(bytes.NewReader(raw))
@@ -248,6 +253,12 @@ func (m Mapper) write(site *Site, k kind, old object, want record) (object, erro
 		}
 		active[x.leaf] = true
 		v := want[x.leaf]
+		if k == ssid && x.leaf == "passphrase" && want["private-keys-enabled"] == true {
+			if v != nil {
+				return nil, errors.New("an SSID with private keys has no passphrase of its own; give it as a private key")
+			}
+			continue
+		}
 		if reflect.DeepEqual(before[x.leaf], v) {
 			continue
 		}

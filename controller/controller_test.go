@@ -1,6 +1,7 @@
 package controller_test
 
 import (
+	"bytes"
 	"fmt"
 	"strings"
 	"testing"
@@ -317,6 +318,14 @@ func TestPrivateKeys(t *testing.T) {
 			if keys == "" {
 				return n, nil
 			}
+			if p, e = tree.Resolve(n.Schema(), []tree.Elem{{Name: "controller"}, {Name: "sites"}, {Name: "site", Keys: map[string]string{"name": targettest.Site}}, {Name: "ssids"}, {Name: "ssid", Keys: map[string]string{"name": "name-46"}}, {Name: "passphrase"}}); e != nil {
+				return nil, e
+			}
+			if _, ok := tree.Lookup(n, p); ok {
+				if n, e = tree.Delete(n, p); e != nil {
+					return nil, e
+				}
+			}
 			return targettest.Update(`{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"name-46","private-keys-enabled":true,"private-keys":{"network":[` + keys + `]}}]}}]}}}`)(n)
 		})
 		if err != nil {
@@ -327,6 +336,15 @@ func TestPrivateKeys(t *testing.T) {
 	if got := wire(); got != `true [{"networkconf_id":"66f7e74c34646939166ca096","password":"sonos-key-3"},{"networkconf_id":"5fc17cf13464695abc6d554f","password":"shared-key-1"},{"networkconf_id":"5fc17cf13464695abc6d554f","password":"fan-key-2"}]` {
 		t.Fatal(got)
 	}
+	// The SSID's own passphrase is the controller's placeholder now: it is not read, and wanting one is refused.
+	snap, err := c.Change(ctx, func(n *tree.Node) (*tree.Node, error) { return n, nil })
+	if err != nil || bytes.Contains(tree.RootJSON(snap.Tree, false), []byte("placeholder-passphrase")) {
+		t.Fatal(err, "placeholder published")
+	}
+	_, err = c.Change(ctx, targettest.Update(`{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"name-46","passphrase":"own-key-6"}]}}]}}}`))
+	if status.Code(err) != codes.InvalidArgument || !strings.Contains(err.Error(), "no passphrase of its own") {
+		t.Fatal(err)
+	}
 	set(`{"name":"name-35","passphrase":["fan-key-2"]}`)
 	if got := wire(); got != `true [{"networkconf_id":"5fc17cf13464695abc6d554f","password":"fan-key-2"}]` {
 		t.Fatal(got)
@@ -335,9 +353,33 @@ func TestPrivateKeys(t *testing.T) {
 	if got := wire(); got != `true []` {
 		t.Fatal(got)
 	}
-	// A controller that stores another key than it was sent fails the readback; the error names the path, never a key.
+	// Turning private keys off gives the SSID its own passphrase again.
+	if _, err := c.Change(ctx, targettest.Update(`{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"name-46","private-keys-enabled":false,"passphrase":"own-key-6"}]}}]}}}`)); err != nil {
+		t.Fatal(err)
+	}
 	rows, err := api.List(ctx, targettest.Site, unifiapi.WLANs)
 	if err != nil {
+		t.Fatal(err)
+	}
+	for _, o := range rows {
+		if o.String("name") == "name-46" && o.String("x_passphrase") != "own-key-6" {
+			t.Fatal("own passphrase not restored")
+		}
+	}
+	if _, err := c.Change(ctx, targettest.Update(`{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"name-46","private-keys-enabled":true}]}}]}}}`)); err == nil {
+		t.Fatal("private keys enabled while the SSID keeps its passphrase")
+	}
+	// A controller that stores another key than it was sent fails the readback; the error names the path, never a key.
+	if _, err := c.Change(ctx, func(n *tree.Node) (*tree.Node, error) {
+		p, e := tree.Resolve(n.Schema(), []tree.Elem{{Name: "controller"}, {Name: "sites"}, {Name: "site", Keys: map[string]string{"name": targettest.Site}}, {Name: "ssids"}, {Name: "ssid", Keys: map[string]string{"name": "name-46"}}, {Name: "passphrase"}})
+		if e != nil {
+			return nil, e
+		}
+		if n, e = tree.Delete(n, p); e != nil {
+			return nil, e
+		}
+		return targettest.Update(`{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"name-46","private-keys-enabled":true}]}}]}}}`)(n)
+	}); err != nil {
 		t.Fatal(err)
 	}
 	for _, o := range rows {
@@ -349,5 +391,48 @@ func TestPrivateKeys(t *testing.T) {
 	want := `controller readback differs from wanted configuration at /controller/sites/site[name=name-2]/ssids/ssid[name=name-46]/private-keys/network[name=name-35]/passphrase; rollback incomplete: wlanconf "name-46": rpc error: code = Aborted desc = wlanconf "name-46" changed meanwhile (fields private_preshared_keys)`
 	if status.Code(err) != codes.Aborted || !strings.HasSuffix(err.Error(), want) || strings.Contains(err.Error(), "-key-") {
 		t.Fatal(err)
+	}
+}
+
+// The controller fills in broadcasting_aps after an SSID write; a rollback is still possible.
+func TestRollbackIgnoresMaintainedFields(t *testing.T) {
+	f, api, c := targettest.Setup(t)
+	ctx := t.Context()
+	// Deleting a network that is not vlan-only fails after the SSID write.
+	if _, err := api.Create(ctx, targettest.Site, unifiapi.Networks, unifiapi.Object{"name": []byte(`"draft"`)}); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := api.List(ctx, targettest.Site, unifiapi.WLANs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ssid unifiapi.Object
+	for _, o := range rows {
+		if o.String("name") == "name-46" {
+			ssid = o
+		}
+	}
+	f.RewriteAfterReply(unifiapi.WLANs, ssid.String("_id"), unifiapi.Object{"broadcasting_aps": []byte(`["fake/ap"]`)})
+	_, err = c.Change(ctx, func(n *tree.Node) (*tree.Node, error) {
+		p, e := tree.Resolve(n.Schema(), []tree.Elem{{Name: "controller"}, {Name: "sites"}, {Name: "site", Keys: map[string]string{"name": targettest.Site}}, {Name: "networks"}, {Name: "network", Keys: map[string]string{"name": "draft"}}})
+		if e != nil {
+			return nil, e
+		}
+		if n, e = tree.Delete(n, p); e != nil {
+			return nil, e
+		}
+		return targettest.Update(`{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"name-46","hidden":true}]}}]}}}`)(n)
+	})
+	if err == nil || !strings.HasSuffix(err.Error(), "rollback succeeded") {
+		t.Fatal(err)
+	}
+	rows, err = api.List(ctx, targettest.Site, unifiapi.WLANs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, o := range rows {
+		if o.String("_id") == ssid.String("_id") && (string(o["hide_ssid"]) != string(ssid["hide_ssid"]) || string(o["broadcasting_aps"]) != `["fake/ap"]`) {
+			t.Fatalf("hide_ssid %s, broadcasting_aps %s", o["hide_ssid"], o["broadcasting_aps"])
+		}
 	}
 }

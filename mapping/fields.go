@@ -1,6 +1,7 @@
 package mapping
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/uubk/gnxi-kit/v2/schema"
@@ -23,6 +24,13 @@ const (
 )
 
 var resources = map[string]unifiapi.Resource{"networks": unifiapi.Networks, "port-profiles": unifiapi.PortProfiles, "ssids": unifiapi.WLANs, "ap-groups": unifiapi.APGroups, "radius-profiles": unifiapi.RadiusProfiles}
+
+// maintained are fields the controller sets on its own after a write, measured on Network 11.1.65.
+var maintained = map[unifiapi.Resource][]string{unifiapi.WLANs: {"broadcasting_aps"}}
+
+// Maintained reports whether the controller sets the field itself, so a change of it is no edit.
+func Maintained(r unifiapi.Resource, key string) bool { return slices.Contains(maintained[r], key) }
+
 var kinds = map[unifiapi.Resource]kind{unifiapi.Networks: network, unifiapi.PortProfiles: profile, unifiapi.WLANs: ssid, unifiapi.APGroups: group, unifiapi.RadiusProfiles: radius}
 
 // Resource returns the Network resource for a controller collection, or "" for a non-collection.
