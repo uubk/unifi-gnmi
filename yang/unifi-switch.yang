@@ -6,7 +6,7 @@ module unifi-switch {
   organization "unifi-gnmi";
   description "Configuration of a UniFi switch.";
 
-  revision 2026-12-27;
+  revision 2026-12-28;
   extension secret { description "A sensitive value."; }
 
   container switch {

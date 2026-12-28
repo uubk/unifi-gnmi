@@ -240,7 +240,7 @@ func TestDeletePortReferences(t *testing.T) {
 }
 
 func TestRadiusProfile(t *testing.T) {
-	_, api, c := targettest.Setup(t)
+	f, api, c := targettest.Setup(t)
 	ctx := t.Context()
 	servers := func() (string, string) {
 		rows, err := api.List(ctx, targettest.Site, unifiapi.RadiusProfiles)
@@ -265,8 +265,48 @@ func TestRadiusProfile(t *testing.T) {
 	if auth != `[{"ip":"192.0.2.30","port":1812,"x_secret":"one"},{"ip":"192.0.2.40","port":11812,"x_secret":"two"}]` || acct != `[{"ip":"192.0.2.31","port":1813,"x_secret":"acct"}]` {
 		t.Fatal(auth, acct)
 	}
+	authServers := func(n *tree.Node) (tree.Path, error) {
+		return tree.Resolve(n.Schema(), []tree.Elem{{Name: "controller"}, {Name: "sites"}, {Name: "site", Keys: map[string]string{"name": targettest.Site}}, {Name: "radius-profiles"}, {Name: "radius-profile", Keys: map[string]string{"name": "NAC"}}, {Name: "authentication-servers"}})
+	}
+	order := func(servers string) func(*tree.Node) (*tree.Node, error) {
+		return func(n *tree.Node) (*tree.Node, error) {
+			p, e := authServers(n)
+			if e != nil {
+				return nil, e
+			}
+			v, e := tree.ParseJSON(p, []byte(`{"server":[`+servers+`]}`))
+			if e != nil {
+				return nil, e
+			}
+			return tree.Replace(n, p, v)
+		}
+	}
+	const first, second = `{"address":"192.0.2.30","port":1812,"secret":"one"}`, `{"address":"192.0.2.40","port":11812,"secret":"two"}`
+	if _, err := c.Change(ctx, order(second+","+first)); err != nil {
+		t.Fatal(err)
+	}
+	if auth, _ := servers(); auth != `[{"ip":"192.0.2.40","port":11812,"x_secret":"two"},{"ip":"192.0.2.30","port":1812,"x_secret":"one"}]` {
+		t.Fatal(auth)
+	}
+	// A controller that stores the servers in another order fails the readback.
+	if _, err := c.Change(ctx, order(first+","+second)); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := api.List(ctx, targettest.Site, unifiapi.RadiusProfiles)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, o := range rows {
+		if o.String("name") == "NAC" {
+			f.RewriteAfterReply(unifiapi.RadiusProfiles, o.String("_id"), unifiapi.Object{"auth_servers": []byte(`[{"ip":"192.0.2.30","port":1812,"x_secret":"one"},{"ip":"192.0.2.40","port":11812,"x_secret":"two"}]`)})
+		}
+	}
+	_, err = c.Change(ctx, order(second+","+first))
+	if status.Code(err) != codes.Aborted || !strings.Contains(err.Error(), "controller readback differs from wanted configuration at /controller/sites/site[name=name-2]/radius-profiles/radius-profile[name=NAC]/authentication-servers/server") {
+		t.Fatal(err)
+	}
 	if _, err := c.Change(ctx, func(n *tree.Node) (*tree.Node, error) {
-		p, e := tree.Resolve(n.Schema(), []tree.Elem{{Name: "controller"}, {Name: "sites"}, {Name: "site", Keys: map[string]string{"name": targettest.Site}}, {Name: "radius-profiles"}, {Name: "radius-profile", Keys: map[string]string{"name": "NAC"}}, {Name: "authentication-servers"}})
+		p, e := authServers(n)
 		if e != nil {
 			return nil, e
 		}
@@ -277,7 +317,7 @@ func TestRadiusProfile(t *testing.T) {
 	if auth, _ := servers(); auth != `[]` {
 		t.Fatal(auth)
 	}
-	_, err := c.Change(ctx, func(n *tree.Node) (*tree.Node, error) {
+	_, err = c.Change(ctx, func(n *tree.Node) (*tree.Node, error) {
 		p, e := tree.Resolve(n.Schema(), []tree.Elem{{Name: "controller"}, {Name: "sites"}, {Name: "site", Keys: map[string]string{"name": targettest.Site}}, {Name: "radius-profiles"}, {Name: "radius-profile", Keys: map[string]string{"name": "Default"}}})
 		if e != nil {
 			return nil, e

@@ -10,7 +10,7 @@ const Organization = "unifi-gnmi"
 func All() []*schema.Schema { return []*schema.Schema{Controller, Switch, AP, Gateway} }
 
 func module(name, prefix string, root *schema.Node) *schema.Schema {
-	return (&schema.Schema{Module: "unifi-" + name, Namespace: "urn:unifi:" + name, Prefix: prefix, Organization: Organization, Revision: "2026-12-27", Description: "Configuration of a UniFi " + name + ".", Root: root}).Bind()
+	return (&schema.Schema{Module: "unifi-" + name, Namespace: "urn:unifi:" + name, Prefix: prefix, Organization: Organization, Revision: "2026-12-28", Description: "Configuration of a UniFi " + name + ".", Root: root}).Bind()
 }
 func container(name string, kids ...*schema.Node) *schema.Node {
 	return &schema.Node{Name: name, Children: kids}
@@ -43,7 +43,10 @@ var Controller = module("controller", "uc", controllerConfig(collection("sites",
 func radiusServers(name string) *schema.Node {
 	address := str("address")
 	address.Type.Pattern = `(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])`
-	return collection(name, "server", address, number("port", 1, 65535), secret("secret"))
+	c := collection(name, "server", address, number("port", 1, 65535), secret("secret"))
+	// The controller tries the servers in order (the primary first, per the Terraform and Pulumi providers; Ubiquiti does not document it).
+	c.Children[0].UserOrdered = true
+	return c
 }
 
 var Switch = module("switch", "usw", container("switch", append(deviceLeaves(), enum("spanning-tree", "stp", "rstp", "disabled"), switchPriority(), boolean("jumbo-frames"), boolean("flow-control"), boolean("port-authentication"), str("fallback-network"), str("radius-profile"), collection("ports", "port", uint("index"), append([]*schema.Node{str("name"), str("profile")}, settings(true)...)...))...))
