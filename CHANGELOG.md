@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.3](https://github.com/uubk/unifi-gnmi/compare/v1.3.2...v1.3.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* treat a WPA Enterprise SSID as having no passphrase of its own ([9f61730](https://github.com/uubk/unifi-gnmi/commit/9f61730969f302acafa1afe52fd0e161daf06ad4))
+* treat a WPA Enterprise SSID as having no passphrase of its own ([8a4ec0f](https://github.com/uubk/unifi-gnmi/commit/8a4ec0f09b771f4b69d4f0785aebdf15807af42c))
+
 ## [1.3.2](https://github.com/uubk/unifi-gnmi/compare/v1.3.1...v1.3.2) (2026-12-28)
 
 
