@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/uubk/unifi-gnmi/compare/v1.3.0...v1.3.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* name the leaves and fields a controller write could not confirm ([8bc3c2f](https://github.com/uubk/unifi-gnmi/commit/8bc3c2f6ebbe37e25b5b70466eb785983df82b39))
+* name the leaves and fields a controller write could not confirm ([c8f098f](https://github.com/uubk/unifi-gnmi/commit/c8f098f3297f7d0880e3de14b95b9d8e123e8878))
+
 ## [1.3.0](https://github.com/uubk/unifi-gnmi/compare/v1.2.0...v1.3.0) (2026-12-27)
 
 
