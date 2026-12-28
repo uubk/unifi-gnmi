@@ -289,6 +289,61 @@ func TestRadiusProfile(t *testing.T) {
 	}
 }
 
+func TestEnterpriseHasNoPassphrase(t *testing.T) {
+	_, api, c := targettest.Setup(t)
+	ctx := t.Context()
+	stored := func() unifiapi.Object {
+		rows, err := api.List(ctx, targettest.Site, unifiapi.WLANs)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, o := range rows {
+			if o.String("name") == "name-46" {
+				return o
+			}
+		}
+		t.Fatal("SSID missing")
+		return nil
+	}
+	before := stored().String("x_passphrase")
+	path := []tree.Elem{{Name: "controller"}, {Name: "sites"}, {Name: "site", Keys: map[string]string{"name": targettest.Site}}, {Name: "ssids"}, {Name: "ssid", Keys: map[string]string{"name": "name-46"}}, {Name: "passphrase"}}
+	// The controller cannot clear x_passphrase, so a switch to WPA Enterprise that drops the passphrase leaves it stored and unread.
+	snap, err := c.Change(ctx, func(n *tree.Node) (*tree.Node, error) {
+		p, e := tree.Resolve(n.Schema(), path)
+		if e != nil {
+			return nil, e
+		}
+		if n, e = tree.Delete(n, p); e != nil {
+			return nil, e
+		}
+		return targettest.Update(`{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"name-46","security":"wpa-enterprise"}]}}]}}}`)(n)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o := stored(); o.String("security") != "wpaeap" || o.String("x_passphrase") != before {
+		t.Fatal("security not switched or passphrase rewritten")
+	}
+	p, err := tree.Resolve(snap.Tree.Schema(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := tree.Lookup(snap.Tree, p); ok {
+		t.Fatal("stored passphrase published")
+	}
+	_, err = c.Change(ctx, targettest.Update(`{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"name-46","passphrase":"own-key-6"}]}}]}}}`))
+	if status.Code(err) != codes.InvalidArgument || !strings.Contains(err.Error(), "no passphrase of its own") {
+		t.Fatal(err)
+	}
+	// Back to WPA Personal, the SSID takes its own passphrase again.
+	if _, err := c.Change(ctx, targettest.Update(`{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"name-46","security":"wpa-personal","passphrase":"own-key-6"}]}}]}}}`)); err != nil {
+		t.Fatal(err)
+	}
+	if o := stored(); o.String("security") != "wpapsk" || o.String("x_passphrase") != "own-key-6" {
+		t.Fatal("own passphrase not restored")
+	}
+}
+
 func TestPrivateKeys(t *testing.T) {
 	f, api, c := targettest.Setup(t)
 	ctx := t.Context()
