@@ -351,3 +351,46 @@ func TestPrivateKeys(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// The controller fills in broadcasting_aps after an SSID write; a rollback is still possible.
+func TestRollbackIgnoresMaintainedFields(t *testing.T) {
+	f, api, c := targettest.Setup(t)
+	ctx := t.Context()
+	// Deleting a network that is not vlan-only fails after the SSID write.
+	if _, err := api.Create(ctx, targettest.Site, unifiapi.Networks, unifiapi.Object{"name": []byte(`"draft"`)}); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := api.List(ctx, targettest.Site, unifiapi.WLANs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ssid unifiapi.Object
+	for _, o := range rows {
+		if o.String("name") == "name-46" {
+			ssid = o
+		}
+	}
+	f.RewriteAfterReply(unifiapi.WLANs, ssid.String("_id"), unifiapi.Object{"broadcasting_aps": []byte(`["fake/ap"]`)})
+	_, err = c.Change(ctx, func(n *tree.Node) (*tree.Node, error) {
+		p, e := tree.Resolve(n.Schema(), []tree.Elem{{Name: "controller"}, {Name: "sites"}, {Name: "site", Keys: map[string]string{"name": targettest.Site}}, {Name: "networks"}, {Name: "network", Keys: map[string]string{"name": "draft"}}})
+		if e != nil {
+			return nil, e
+		}
+		if n, e = tree.Delete(n, p); e != nil {
+			return nil, e
+		}
+		return targettest.Update(`{"controller":{"sites":{"site":[{"name":"name-2","ssids":{"ssid":[{"name":"name-46","hidden":true}]}}]}}}`)(n)
+	})
+	if err == nil || !strings.HasSuffix(err.Error(), "rollback succeeded") {
+		t.Fatal(err)
+	}
+	rows, err = api.List(ctx, targettest.Site, unifiapi.WLANs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, o := range rows {
+		if o.String("_id") == ssid.String("_id") && (string(o["hide_ssid"]) != string(ssid["hide_ssid"]) || string(o["broadcasting_aps"]) != `["fake/ap"]`) {
+			t.Fatalf("hide_ssid %s, broadcasting_aps %s", o["hide_ssid"], o["broadcasting_aps"])
+		}
+	}
+}
