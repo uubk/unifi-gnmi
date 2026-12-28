@@ -209,6 +209,10 @@ func (c *Controller) write(w http.ResponseWriter, r *http.Request, res resource,
 		c.rows[res] = append(c.rows[res], o)
 	}
 	merge(o, patch)
+	if res == unifiapi.WLANs && string(o["private_preshared_keys_enabled"]) == "true" {
+		// Network 11.1.65 keeps a placeholder as the passphrase of an SSID with private keys.
+		o["x_passphrase"] = raw(fakePlaceholder)
+	}
 	if res == unifiapi.Devices {
 		c.pending[id] = c.now
 	}

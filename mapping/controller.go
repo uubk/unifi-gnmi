@@ -152,6 +152,9 @@ func (m Mapper) CheckResets(r unifiapi.Resource, before, after *tree.Node) error
 		k = kind(SettingKey(before.Schema().Name))
 	}
 	for _, p := range deletes {
+		if k == ssid && p.Schema() == ssid.model().Child("passphrase") && privateKeys(after) {
+			continue
+		}
 		for _, x := range fields(k) {
 			if m.active(x) && x.leaf == p.Schema().Name {
 				removed[x.key] = nil
@@ -161,6 +164,14 @@ func (m Mapper) CheckResets(r unifiapi.Resource, before, after *tree.Node) error
 	}
 	_, err := m.merge(k, removed, object{})
 	return err
+}
+
+func privateKeys(entry *tree.Node) bool {
+	if entry == nil {
+		return false
+	}
+	w, err := wanted(entry)
+	return err == nil && w["private-keys-enabled"] == true
 }
 
 // Body translates one controller list entry. A nil original is a create, a nil
