@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.2](https://github.com/uubk/unifi-gnmi/compare/v1.3.1...v1.3.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* let a rollback pass when the controller updated broadcasting_aps ([52d9c56](https://github.com/uubk/unifi-gnmi/commit/52d9c561bc8225f4439857c32e8aa1f8916ceeda))
+* SSID private keys without own passphrase; rollback past broadcasting_aps ([1124bf4](https://github.com/uubk/unifi-gnmi/commit/1124bf4b3662394ab2a28f72c7d33942538c547b))
+* treat an SSID with private keys as having no passphrase of its own ([5e3992d](https://github.com/uubk/unifi-gnmi/commit/5e3992d090e7b556bb1c1c77efa2739d0936ef15))
+
 ## [1.3.1](https://github.com/uubk/unifi-gnmi/compare/v1.3.0...v1.3.1) (2026-12-28)
 
 
